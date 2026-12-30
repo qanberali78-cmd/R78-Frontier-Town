@@ -35,8 +35,8 @@
 #inventory{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,92vw);padding:18px;display:none;pointer-events:auto}#inventory h2{margin:0 0 5px;font-size:20px}#inventory p{margin:0 0 14px;color:var(--muted);font-size:12px}.invGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.invItem{padding:12px;background:#142635;border:1px solid var(--line);border-radius:9px;font-size:13px}.invItem strong{float:right;color:var(--gold)}
 #intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 40%,#1b4155 0%,#0a1824 65%,#061018 100%);z-index:5}#introCard{width:min(700px,94vw);padding:28px;background:rgba(6,15,23,.84);border:1px solid #4cbaff55;border-radius:18px;box-shadow:0 22px 90px #0009}#intro h1{font-size:clamp(30px,6vw,58px);line-height:1;margin:0;color:white;letter-spacing:-1.5px}#intro h1 span{color:var(--blue)}#intro .sub{color:#bfd4e4;margin:12px 0 20px;line-height:1.6}#features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0 22px}.feature{padding:10px 12px;background:#102331;border:1px solid #42607855;border-radius:9px;font-size:13px;color:#dcebf6}.feature b{color:#78cfff}button{border:0;cursor:pointer;font:inherit}#start{padding:13px 22px;border-radius:9px;background:linear-gradient(110deg,#188bd5,#50c5ff);color:#041522;font-weight:900;letter-spacing:.6px;box-shadow:0 8px 25px #159de455}#controls{font-size:12px;color:#9fb5c6;margin-top:14px;line-height:1.7}
 #notice{position:fixed;bottom:8px;right:12px;color:#8da8b9;font-size:10px;z-index:4}#saveStatus{position:absolute;right:16px;bottom:18px;padding:8px 11px;font-size:11px;color:#bde8ce;pointer-events:none}#newWorld{margin-left:8px;padding:13px 18px;border-radius:9px;background:#213847;color:#d9efff;border:1px solid #6ca8c8;font-weight:800}#intro .saveNote{min-height:18px;font-size:12px;color:#b5ddf0;margin-top:12px}
-#mapWrap{position:absolute;right:16px;top:16px;width:220px;padding:8px;pointer-events:auto;cursor:pointer}#mapHead{display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:1.2px;color:#bfe8ff;margin:0 2px 6px}#mapExpand{background:#23465d;color:#e6f7ff;border:1px solid #79caff66;border-radius:6px;padding:3px 8px;font-size:15px;line-height:1.2;cursor:pointer}#miniMap{width:202px;height:202px;display:block;border-radius:8px;border:1px solid #96dfff55;background:#102330}#mapModal{position:absolute;inset:0;background:#06111aeb;display:none;align-items:center;justify-content:center;pointer-events:auto;z-index:20;padding:18px}#mapCard{width:min(780px,96vw);max-height:94vh;padding:14px;display:flex;flex-direction:column;gap:10px}#mapTitleRow{display:flex;align-items:center;justify-content:space-between;font-weight:900;letter-spacing:1px;color:#c8edff}#mapClose{background:#29465a;color:white;padding:7px 12px;border-radius:7px;border:1px solid #7dcfff66}#bigMap{width:min(72vh,88vw);height:min(72vh,88vw);max-width:700px;max-height:700px;align-self:center;border-radius:10px;border:1px solid #8acbe866}#mapLegend{font-size:11px;color:#bad0df;text-align:center;line-height:1.7}#controlGuide{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:96vw;padding:7px 12px;font-size:10px;line-height:1.55;color:#d8eafa;display:flex;gap:11px;justify-content:center;flex-wrap:wrap;pointer-events:none}#controlGuide span{white-space:nowrap}#controlGuide b{color:#ffd27c;margin-right:3px}#prompt{bottom:144px}
-@media(max-width:700px){#topLeft{width:160px;left:8px;top:8px;padding:9px}#mapWrap{right:8px;top:8px;width:154px;padding:6px}#miniMap{width:140px;height:140px}#mapHead{font-size:8px}#resources{right:8px;top:164px;padding:7px 9px;min-width:110px;font-size:10px}#bottom{bottom:86px;gap:4px}.slot{width:60px;padding:6px 3px}.slot .emoji{font-size:19px}#prompt{bottom:154px;font-size:11px}#controlGuide{bottom:8px;gap:5px 9px;padding:6px 8px;font-size:9px;max-width:98vw}#mapCard{padding:9px}#mapLegend{font-size:9px}#introCard{padding:20px}#features{grid-template-columns:1fr}}
+#mapWrap{position:absolute;right:16px;top:16px;width:180px;padding:7px;pointer-events:auto;cursor:pointer}#mapHead{display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:1.2px;color:#bfe8ff;margin:0 2px 6px}#mapExpand{background:#23465d;color:#e6f7ff;border:1px solid #79caff66;border-radius:6px;padding:3px 8px;font-size:15px;line-height:1.2;cursor:pointer}#miniMap{width:156px;height:156px;display:block;border-radius:50%;border:2px solid #96dfff88;background:#102330;box-shadow:0 0 14px #38aaff22}#mapModal{position:absolute;inset:0;background:#06111aeb;display:none;align-items:center;justify-content:center;pointer-events:auto;z-index:20;padding:18px}#mapCard{width:min(780px,96vw);max-height:94vh;padding:14px;display:flex;flex-direction:column;gap:10px}#mapTitleRow{display:flex;align-items:center;justify-content:space-between;font-weight:900;letter-spacing:1px;color:#c8edff}#mapClose{background:#29465a;color:white;padding:7px 12px;border-radius:7px;border:1px solid #7dcfff66}#bigMap{width:min(72vh,88vw);height:min(72vh,88vw);max-width:700px;max-height:700px;align-self:center;border-radius:10px;border:1px solid #8acbe866}#mapLegend{font-size:11px;color:#bad0df;text-align:center;line-height:1.7}#controlGuide{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:96vw;padding:7px 12px;font-size:10px;line-height:1.55;color:#d8eafa;display:flex;gap:11px;justify-content:center;flex-wrap:wrap;pointer-events:none}#controlGuide span{white-space:nowrap}#controlGuide b{color:#ffd27c;margin-right:3px}#prompt{bottom:144px}
+@media(max-width:700px){#topLeft{width:160px;left:8px;top:8px;padding:9px}#mapWrap{right:8px;top:8px;width:154px;padding:6px}#miniMap{width:116px;height:116px;border-radius:50%;border:2px solid #96dfff88}#mapHead{font-size:8px}#resources{right:8px;top:164px;padding:7px 9px;min-width:110px;font-size:10px}#bottom{bottom:86px;gap:4px}.slot{width:60px;padding:6px 3px}.slot .emoji{font-size:19px}#prompt{bottom:154px;font-size:11px}#controlGuide{bottom:8px;gap:5px 9px;padding:6px 8px;font-size:9px;max-width:98vw}#mapCard{padding:9px}#mapLegend{font-size:9px}#introCard{padding:20px}#features{grid-template-columns:1fr}}
 
 #careerPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,94vw);max-height:88vh;overflow:auto;padding:18px;display:none;pointer-events:auto}
 #resources{top:204px;min-width:178px}
@@ -93,7 +93,7 @@
     <div><div class="barLabel"><span>ADVENTURE XP</span><span id="xpText">0 XP</span></div><div class="bar"><div id="xpFill" class="fill xp" style="width:0%"></div></div></div>
   </div></div>
   <div id="mapWrap" class="panel" title="Click to expand map">
-    <div id="mapHead"><span>WORLD MAP</span><button id="mapExpand" aria-label="Expand map">⛶</button></div>
+    <div id="mapHead"><span>LOCAL RADAR</span><button id="mapExpand" aria-label="Expand map">⛶</button></div>
     <canvas id="miniMap" width="332" height="332"></canvas>
   </div>
   <div id="resources" class="panel">🪵 Wood: <b id="woodCount">0</b><br>🪨 Stone: <b id="stoneCount">0</b><br>👾 Defeated: <b id="killCount">0</b></div>
@@ -1129,9 +1129,86 @@ function drawWorldMap(canvas){
  // Player marker and facing indicator.
  const mapPlayerPos=player.inside&&player.returnPos?player.returnPos:player.pos;ctx.save();ctx.translate(px(mapPlayerPos.x),py(mapPlayerPos.z));ctx.rotate(-player.yaw);ctx.fillStyle='#55baff';ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,s*.003);ctx.beginPath();ctx.moveTo(0,-s*.018);ctx.lineTo(s*.012,s*.014);ctx.lineTo(-s*.012,s*.014);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
 }
+function drawLocalRadar(canvas){
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,s=Math.min(w,h),cx=w/2,cy=h/2;
+ const radius=s*.475,visibleRange=42,scale=radius/visibleRange;
+ const mapPos=player.inside&&player.returnPos?player.returnPos:player.pos;
+ const cs=Math.cos(player.yaw),sn=Math.sin(player.yaw);
+ const pt=(x,z)=>{const dx=x-mapPos.x,dz=z-mapPos.z;return {x:cx+(cs*dx+sn*dz)*scale,y:cy+(-sn*dx+cs*dz)*scale};};
+ const line=(a,b,color,width)=>{const p=pt(a[0],a[1]),q=pt(b[0],b[1]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke();};
+ const dot=(x,z,color,size)=>{const p=pt(x,z);ctx.beginPath();ctx.arc(p.x,p.y,size,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();};
+ ctx.clearRect(0,0,w,h);
+ ctx.save();
+ ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.clip();
+ const grad=ctx.createRadialGradient(cx,cy,4,cx,cy,radius);
+ grad.addColorStop(0,'#315c43');grad.addColorStop(1,'#173a36');
+ ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+
+ // Light terrain rings provide depth without displaying the entire world.
+ for(const rr of [.32,.63,.94]){
+  ctx.beginPath();ctx.arc(cx,cy,radius*rr,0,Math.PI*2);
+  ctx.strokeStyle='rgba(211,239,215,.12)';ctx.lineWidth=1;ctx.stroke();
+ }
+
+ // Nearby biome terrain; clipping keeps distant parts outside the local radar.
+ for(const zone of biomeZones){
+  ctx.beginPath();
+  for(let i=0;i<=100;i++){
+   const angle=i/100*Math.PI*2,rad=zoneBoundaryRadius(zone,angle);
+   const p=pt(zone.x+Math.cos(angle)*rad,zone.z+Math.sin(angle)*rad);
+   if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
+  }
+  ctx.closePath();ctx.globalAlpha=.34;ctx.fillStyle=zone.mapFill;ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=zone.id==='ice'?'rgba(196,241,255,.48)':(zone.id==='desert'?'rgba(255,224,160,.48)':'rgba(169,217,137,.48)');
+  ctx.lineWidth=1.5;ctx.stroke();
+ }
+
+ // Main roads and the nearby parts of the town wall.
+ line([0,-980],[0,980],'rgba(204,183,137,.64)',3.2);
+ line([-980,0],[980,0],'rgba(204,183,137,.64)',3.2);
+ ctx.beginPath();wallPts.forEach((p,i)=>{const q=pt(p.x,p.z);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});
+ ctx.closePath();ctx.strokeStyle='rgba(221,211,174,.8)';ctx.lineWidth=2.2;ctx.stroke();
+
+ // Three town gates.
+ for(const [gx,gz] of [[0,-77],[77,0],[0,77]])dot(gx,gz,'#f6d37b',3.2);
+
+ // Roads/paths and individual nearby buildings.
+ line([0,-73],[0,73],'rgba(222,190,139,.8)',4);
+ line([-73,0],[73,0],'rgba(222,190,139,.8)',4);
+ for(const d of doors){
+  const p=pt(d.x,d.z);
+  ctx.fillStyle=d.type==='hall'?'#ffdb72':(d.type==='museum'?'#6bd2d7':'#e4d1aa');
+  ctx.fillRect(p.x-2.4,p.y-2.4,4.8,4.8);
+ }
+ dot(0,-48,'#ffd66e',4);
+ dot(40,38,'#9fdc87',3);
+
+ // Nearby people, animals, monsters, dungeons and gathering spots.
+ for(const n of townspeople)dot(n.group.position.x,n.group.position.z,'#74dcff',2.4);
+ for(const a of animals)dot(a.group.position.x,a.group.position.z,a.type==='Cat'?'#f1d6a0':'#f3f1d7',2);
+ const colors={Slime:'#7df5a4',Goblin:'#ead16c',Beast:'#e89ac7',Golem:'#bbcbd2',Harpy:'#d5a5ff',Boar:'#d88a59',Wisp:'#6ffbff','Frost Wolf':'#d9f7ff','Ice Golem':'#72d9f2','Snow Wisp':'#bafaff','Glacier Titan':'#4fcaef','Sand Scorpion':'#d5a15c','Dune Stalker':'#f0d08c','Sun Djinn':'#ffdf79','Dune Colossus':'#c28a43','Ice Lynx':'#b8f1ff','Snow Bear':'#e6f5f8','Crystal Moth':'#8eeeff',Yeti:'#d9f2f7','Ice Serpent':'#67c5e0','Sand Hound':'#e4bb76',Scarab:'#88a06a','Dust Harpy':'#e7c48b','Sand Wyrm':'#c48b48'};
+ for(const m of monsters){if(m.dead||m.inDungeon)continue;dot(m.group.position.x,m.group.position.z,colors[m.type]||'#ff6868',3);}
+ for(const d of dungeonPoints){
+  const p=pt(d.x,d.z);ctx.fillStyle='#d19aff';ctx.beginPath();ctx.moveTo(p.x,p.y-3.5);ctx.lineTo(p.x+3.5,p.y);ctx.lineTo(p.x,p.y+3.5);ctx.lineTo(p.x-3.5,p.y);ctx.closePath();ctx.fill();
+ }
+ for(const n of resourceNodes){if(!n.active)continue;dot(n.x,n.z,n.kind==='tree'?'#6bb75e':(n.kind==='iron'?'#b7c7d0':(n.kind==='gem'?'#47e2e0':'#aeb7b8')),1.8);}
+ dot(43,-29.5,'#53cbed',5);
+
+ // Fixed player marker: map rotates with the player's heading, keeping the player centred.
+ ctx.save();ctx.translate(cx,cy);
+ ctx.shadowColor='rgba(40,174,255,.85)';ctx.shadowBlur=10;
+ ctx.fillStyle='#55baff';ctx.strokeStyle='#ffffff';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(7,7);ctx.lineTo(0,4);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+ ctx.restore();
+
+ // A crisp circular rim above the clipped map.
+ ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);
+ ctx.strokeStyle='rgba(142,215,255,.85)';ctx.lineWidth=3;ctx.stroke();
+}
 function toggleMap(force){mapOpen=typeof force==='boolean'?force:!mapOpen;$('mapModal').style.display=mapOpen?'flex':'none';if(mapOpen){drawWorldMap(bigMap);if(document.pointerLockElement)document.exitPointerLock?.();if(careerOpen)closeCareer();}}
 $('mapWrap').addEventListener('click',()=>toggleMap(true));$('mapExpand').addEventListener('click',e=>{e.stopPropagation();toggleMap(true);});$('mapClose').addEventListener('click',()=>toggleMap(false));$('mapModal').addEventListener('click',e=>{if(e.target===$('mapModal'))toggleMap(false);});
-function updateMaps(dt){mapClock+=dt;if(mapClock>.18){mapClock=0;drawWorldMap(miniMap);if(mapOpen)drawWorldMap(bigMap);}}
+function updateMaps(dt){mapClock+=dt;if(mapClock>.18){mapClock=0;drawLocalRadar(miniMap);if(mapOpen)drawWorldMap(bigMap);}}
 
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';toastTimer=2.4;}
 function updateUI(){
@@ -1411,7 +1488,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  }
  renderer.render(scene,camera);
 }
-updateUI();drawWorldMap(miniMap);playerRig.position.set(player.pos.x,0,player.pos.z);camera.position.set(player.pos.x,3.8,player.pos.z+5.35);camera.lookAt(player.pos.x,1.52,player.pos.z);animate();
+updateUI();drawLocalRadar(miniMap);playerRig.position.set(player.pos.x,0,player.pos.z);camera.position.set(player.pos.x,3.8,player.pos.z+5.35);camera.lookAt(player.pos.x,1.52,player.pos.z);animate();
 </script>
 </body>
 </html>
