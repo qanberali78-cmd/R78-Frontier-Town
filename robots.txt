@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://qanberali78-cmd.github.io/R78-Frontier-Town/sitemap.xml
