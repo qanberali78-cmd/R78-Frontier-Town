@@ -186,21 +186,23 @@ scene.add(skyDome);
 const camera = new THREE.PerspectiveCamera(57, innerWidth/innerHeight, 0.1, 1650);
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.34;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = true;
+renderer.info.autoReset = true;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xf0fbff,0x536b43,2.65));
 const sun = new THREE.DirectionalLight(0xfff1d7,3.15); sun.position.set(-85,145,95); sun.castShadow=true;
-sun.shadow.mapSize.set(1536,1536); sun.shadow.camera.left=-195; sun.shadow.camera.right=195; sun.shadow.camera.top=195; sun.shadow.camera.bottom=-195; sun.shadow.camera.near=1; sun.shadow.camera.far=430; sun.shadow.bias=-0.00018; sun.shadow.normalBias=0.035; sun.shadow.radius=3; scene.add(sun);
+sun.shadow.mapSize.set(3072,3072); sun.shadow.camera.left=-195; sun.shadow.camera.right=195; sun.shadow.camera.top=195; sun.shadow.camera.bottom=-195; sun.shadow.camera.near=1; sun.shadow.camera.far=430; sun.shadow.bias=-0.00018; sun.shadow.normalBias=0.035; sun.shadow.radius=4; scene.add(sun);
 const ambient = new THREE.AmbientLight(0xd6eaff,0.38); scene.add(ambient);
 const fillLight = new THREE.DirectionalLight(0x9fd8ff,0.72); fillLight.position.set(70,35,-60); scene.add(fillLight);
 const mats = {};
-function mat(name,color,roughness=1,extra={}) { if(!mats[name]) mats[name]=new THREE.MeshStandardMaterial({color,roughness,flatShading:true,...extra}); return mats[name]; }
+function mat(name,color,roughness=1,extra={}) { if(!mats[name]) mats[name]=new THREE.MeshStandardMaterial({color,roughness,flatShading:false,...extra}); return mats[name]; }
 const grassMat=mat('grass',0x345b35), pathMat=mat('path',0xcab080), stoneMat=mat('stone',0x9aa5a0), darkStone=mat('darkStone',0x4a5960), woodMat=mat('wood',0x69432f), plankMat=mat('plank',0xb9824f), roofMat=mat('roof',0x8e4d43), wallMat=mat('wall',0xe6d4ad), waterMat=mat('water',0x45bfe2,.28,{transparent:true,opacity:.86}), leafMat=mat('leaf',0x245c35), leafLight=mat('leafLight',0x477f42), goldMat=mat('gold',0xd6a64e), whiteMat=mat('white',0xf7f2df);
 const world = new THREE.Group(); scene.add(world);
 const interiorGroup = new THREE.Group(); interiorGroup.visible=false; scene.add(interiorGroup);
@@ -280,9 +282,9 @@ function playGameSfx(kind){
 let jumpVelocity=0,jumpHeight=0,facingYaw=0;
 
 function box(parent,w,h,d,material,x,y,z,opts={}) { const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material); mesh.position.set(x,y,z); if(opts.ry)mesh.rotation.y=opts.ry; if(opts.cast!==false)mesh.castShadow=false; mesh.receiveShadow=false; parent.add(mesh); return mesh; }
-function cylinder(parent,rt,rb,h,segments,material,x,y,z) { const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material); mesh.position.set(x,y,z); parent.add(mesh); return mesh; }
-function cone(parent,r,h,segments,material,x,y,z) { const mesh=new THREE.Mesh(new THREE.ConeGeometry(r,h,segments),material); mesh.position.set(x,y,z); parent.add(mesh); return mesh; }
-function sphere(parent,r,segments,material,x,y,z,sx=1,sy=1,sz=1) { const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,segments,Math.max(5,Math.floor(segments*.65))),material); mesh.position.set(x,y,z); mesh.scale.set(sx,sy,sz); parent.add(mesh); return mesh; }
+function cylinder(parent,rt,rb,h,segments,material,x,y,z) { const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,Math.max(12,Math.ceil(segments*1.8))),material); mesh.position.set(x,y,z); parent.add(mesh); return mesh; }
+function cone(parent,r,h,segments,material,x,y,z) { const mesh=new THREE.Mesh(new THREE.ConeGeometry(r,h,Math.max(12,Math.ceil(segments*1.8))),material); mesh.position.set(x,y,z); parent.add(mesh); return mesh; }
+function sphere(parent,r,segments,material,x,y,z,sx=1,sy=1,sz=1) { const detail=Math.max(16,Math.ceil(segments*1.8)); const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,detail,Math.max(10,Math.floor(detail*.72))),material); mesh.position.set(x,y,z); mesh.scale.set(sx,sy,sz); parent.add(mesh); return mesh; }
 function groundPatch(x,z,w,d,material=pathMat,rot=0) { const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,.018,z);m.receiveShadow=true;world.add(m);return m; }
 function markShadows(root,cast=true){root.traverse(o=>{if(o.isMesh){o.castShadow=cast;o.receiveShadow=true;}});}
 function makeLabelTexture(text,color='#fff4d2'){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#4b3022';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#d6ad63';ctx.lineWidth=9;ctx.strokeRect(8,8,496,112);ctx.fillStyle=color;ctx.font='bold '+Math.max(23,Math.min(48,Math.floor(430/Math.max(8,text.length))))+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,66,470);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;}
@@ -1660,7 +1662,7 @@ document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp',
 renderer.domElement.addEventListener('click',()=>{if(gameStarted&&!inventoryOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('beforeunload',saveGame);
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));});
 
 // A small visual hint for the entrance and dungeon paths.
 for(const p of [[-68,-28],[72,20],[-18,78]])groundPatch(p[0],p[1]+7,4,12,pathMat,.15);
