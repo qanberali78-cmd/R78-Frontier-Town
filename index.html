@@ -484,7 +484,7 @@ buildGate(0,83,0,'SOUTH · FOREST');
 const cobbleMat=mat('medievalCobble',0xb5a07b);cobbleMat.map=makeGroundTexture('cobble',3,3,37);cobbleMat.needsUpdate=true;
 groundPatch(0,-44,13,82,cobbleMat);groundPatch(0,44,13,82,cobbleMat);
 groundPatch(44,0,13,82,pathMat,Math.PI/2);
-const townPlazaPatch=groundPatch(0,0,39,31,pathMat);townPlazaPatch.position.y=.065;
+// Removed the pale plaza overlay: it crossed the main cobblestone road and caused the bright centre strip.
 // Small paved aprons outside each entrance.
 for(const p of [[0,-93],[0,93],[93,0]])groundPatch(p[0],p[1],20,24,pathMat,p[0]===0?0:Math.PI/2);
 // Plaza, small paths and decorative lamps.
