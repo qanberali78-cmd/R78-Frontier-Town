@@ -279,9 +279,6 @@ function playGameSfx(kind){
   case 'ui':gameTone(590,.075,'sine',.045,audioSfx,740);break;
  }
 }
-$('audioToggle').addEventListener('click',toggleGameAudio);
-updateAudioButton();
-
 let jumpVelocity=0,jumpHeight=0,facingYaw=0;
 
 function box(parent,w,h,d,material,x,y,z,opts={}) { const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material); mesh.position.set(x,y,z); if(opts.ry)mesh.rotation.y=opts.ry; if(opts.cast!==false)mesh.castShadow=false; mesh.receiveShadow=false; parent.add(mesh); return mesh; }
@@ -1280,6 +1277,8 @@ function insideTown(x,z){let inside=false;for(let i=0,j=wallPts.length-1;i<wallP
 
 // ---------- UI and interactions ----------
 const $=id=>document.getElementById(id);
+$('audioToggle').addEventListener('click',toggleGameAudio);
+updateAudioButton();
 let toastTimer=0, mapClock=0;
 const miniMap=$('miniMap'), bigMap=$('bigMap');
 function drawWorldMap(canvas){
