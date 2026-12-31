@@ -115,7 +115,7 @@
 <div id="hud">
   <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="vitals">
     <div><div class="barLabel"><span>HEALTH</span><span id="healthText">100 / 100</span></div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
-    <div><div class="barLabel"><span>ADVENTURE XP</span><span id="xpText">0 XP</span></div><div class="bar"><div id="xpFill" class="fill xp" style="width:0%"></div></div></div>
+    <div><div class="barLabel"><span>AVAILABLE XP</span><span id="xpText">0 XP</span></div><div class="bar"><div id="xpFill" class="fill xp" style="width:0%"></div></div></div>
   </div></div>
   <div id="mapWrap" class="panel" title="Click to expand map">
     <div id="mapHead"><span>LOCAL RADAR</span><button id="mapExpand" aria-label="Expand map">⛶</button></div>
@@ -151,9 +151,9 @@
     <div class="jobBox" id="jobBox"><b id="jobName">Town Job</b><div id="jobDescription" class="careerFoot"></div><div id="jobProgress" class="jobProgress"></div><button class="careerAction" id="jobAction">Accept Job</button></div>
     <div class="upgradeTitle">⚒️ BLACKSMITH · GEAR UPGRADES</div>
     <div class="upgradeGrid">
-      <button class="upgradeBtn" id="upgradeSword"><b>🗡️ Sword <span id="swordLevel">Lv. 1</span></b><small id="swordCost">Damage upgrade</small></button>
-      <button class="upgradeBtn" id="upgradeAxe"><b>🪓 Axe <span id="axeLevel">Lv. 1</span></b><small id="axeCost">Harvest upgrade</small></button>
-      <button class="upgradeBtn" id="upgradePickaxe"><b>⛏️ Pickaxe <span id="pickaxeLevel">Lv. 1</span></b><small id="pickaxeCost">Mining upgrade</small></button>
+      <button class="upgradeBtn" id="upgradeSword"><b>🗡️ Sword <span id="swordLevel">Lv. 1</span></b><small id="swordCost">XP se damage upgrade</small></button>
+      <button class="upgradeBtn" id="upgradeAxe"><b>🪓 Axe <span id="axeLevel">Lv. 1</span></b><small id="axeCost">XP se harvesting upgrade</small></button>
+      <button class="upgradeBtn" id="upgradePickaxe"><b>⛏️ Pickaxe <span id="pickaxeLevel">Lv. 1</span></b><small id="pickaxeCost">XP se mining upgrade</small></button>
     </div>
     <div class="careerFoot" id="careerFoot">Har upgrade ke liye Wood, Stone aur Coins chahiye. Level 4 aur 5 ke liye boss Crystals bhi chahiye.</div>
   </div>
@@ -1325,7 +1325,7 @@ function updateMaps(dt){mapClock+=dt;if(mapClock>.18){mapClock=0;drawLocalRadar(
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';toastTimer=2.4;}
 function updateUI(){
  $('healthText').textContent=Math.max(0,Math.ceil(player.health))+' / '+player.maxHealth;$('healthFill').style.width=Math.max(0,player.health/player.maxHealth*100)+'%';
- $('xpText').textContent=player.xp+' XP';$('xpFill').style.width=(player.xp%100)+'%';
+ $('xpText').textContent=player.xp+' XP';const xpTargets=['sword','axe','pickaxe'].filter(k=>player.gear[k]<5).map(k=>upgradeCost(player.gear[k]));const nextXpCost=xpTargets.length?Math.min(...xpTargets):1;$('xpFill').style.width=Math.min(100,player.xp/nextXpCost*100)+'%';
  $('woodCount').textContent=player.wood;$('stoneCount').textContent=player.stone;$('killCount').textContent=player.kills;
  $('invWood').textContent=player.wood;$('invStone').textContent=player.stone;$('invIron').textContent=player.iron||0;$('invGems').textContent=player.gems||0;$('invHerbs').textContent=player.herbs;$('invCrystals').textContent=player.crystals;$('invCoins').textContent=player.coins;$('potions').textContent=player.potions;
  $('invSword').textContent=player.gear.sword;$('invAxe').textContent=player.gear.axe;$('invPickaxe').textContent=player.gear.pickaxe;
@@ -1356,10 +1356,10 @@ const jobDefs={
 };
 function statValue(stat){return stat==='woodGathered'?player.woodGathered:stat==='herbsGathered'?player.herbsGathered:stat==='stoneMined'?player.stoneMined:player.kills;}
 function currentJobProgress(){if(!player.activeJob)return 0;return Math.max(0,statValue(player.activeJob.stat)-player.activeJob.start);}
-function upgradeCost(level){return {wood:level*8,stone:level*6,coins:level*45,crystals:level>=3?level-2:0};}
+function upgradeCost(level){return level*50;}
 function updateCareerPanel(){
  const labels={sword:'Sword',axe:'Axe',pickaxe:'Pickaxe'};
- for(const k of ['sword','axe','pickaxe']){const lv=player.gear[k],cost=upgradeCost(lv);$(''+k+'Level').textContent='Lv. '+lv;$(''+k+'Cost').textContent=lv>=5?'MAX LEVEL':`Next: ${cost.wood} Wood · ${cost.stone} Stone · ${cost.coins} Coins${cost.crystals?' · '+cost.crystals+' Crystal':''}`;}
+ for(const k of ['sword','axe','pickaxe']){const lv=player.gear[k],cost=upgradeCost(lv);$(''+k+'Level').textContent='Lv. '+lv;$(''+k+'Cost').textContent=lv>=5?'MAX LEVEL':`Next: ${cost} XP`;}
  if(currentJobDef){$('jobBox').style.display='block';$('jobName').textContent=currentJobDef.title;$('jobDescription').textContent=currentJobDef.goal;
   if(player.activeJob&&player.activeJob.id===currentJobDef.id){const pr=currentJobProgress();$('jobProgress').textContent=`Progress: ${Math.min(pr,player.activeJob.target)} / ${player.activeJob.target}`;$('jobAction').textContent=pr>=player.activeJob.target?'CLAIM REWARD':'JOB IN PROGRESS';$('jobAction').disabled=pr<player.activeJob.target;}
   else if(player.activeJob){$('jobProgress').textContent='Pehle apna active job complete karo.';$('jobAction').textContent='ANOTHER JOB ACTIVE';$('jobAction').disabled=true;}
@@ -1368,13 +1368,13 @@ function updateCareerPanel(){
 }
 function openCareer(npc=null,forgeOnly=false){
  currentCareerNPC=npc;currentJobDef=null;careerOpen=true;$('careerPanel').style.display='block';
- if(forgeOnly||!npc||npc.role==='blacksmith'){$('careerTitle').textContent='⚒️ Blacksmith & Gear Forge';$('careerDesc').textContent='Coins, wood, stone aur boss crystals use karke apna gear upgrade karo.';}
+ if(forgeOnly||!npc||npc.role==='blacksmith'){$('careerTitle').textContent='⚒️ Blacksmith & Gear Forge';$('careerDesc').textContent='Adventure XP spend karke Sword, Axe aur Pickaxe ko Level 5 tak upgrade karo.';}
  else{const map={lumberjack:'wood',gardener:'herbs',guard:'hunt',merchant:'stone'};const id=map[npc.role];currentJobDef=id?jobDefs[id]:null;$('careerTitle').textContent='📜 '+npc.name+' · Town Guild';$('careerDesc').textContent=currentJobDef?'Town ka kaam lo, objective complete karo aur reward claim karo.':'Yeh villager abhi job offer nahi kar raha.';}
  updateCareerPanel();if(document.pointerLockElement)document.exitPointerLock?.();
 }
 function closeCareer(){careerOpen=false;$('careerPanel').style.display='none';currentCareerNPC=null;currentJobDef=null;}
 function jobAction(){if(!currentJobDef)return;if(player.activeJob&&player.activeJob.id===currentJobDef.id){if(currentJobProgress()<player.activeJob.target)return;player.coins+=currentJobDef.rewardCoins;player.xp+=currentJobDef.rewardXp;player.completedJobs.push(currentJobDef.id);player.activeJob=null;toast('Job complete! +'+currentJobDef.rewardCoins+' Coins aur +'+currentJobDef.rewardXp+' XP');}else if(!player.activeJob){player.activeJob={id:currentJobDef.id,stat:currentJobDef.stat,start:statValue(currentJobDef.stat),target:currentJobDef.target};toast('Job accepted: '+currentJobDef.title);}updateUI();saveGame();}
-function upgradeGear(kind){const lv=player.gear[kind];if(lv>=5){toast(kind+' MAX LEVEL par hai.');return;}const c=upgradeCost(lv);if(player.wood<c.wood||player.stone<c.stone||player.coins<c.coins||player.crystals<c.crystals){toast(`Materials kam hain: ${c.wood} Wood, ${c.stone} Stone, ${c.coins} Coins${c.crystals?' aur '+c.crystals+' Crystal':''} chahiye.`);return;}player.wood-=c.wood;player.stone-=c.stone;player.coins-=c.coins;player.crystals-=c.crystals;player.gear[kind]++;player.xp+=20;updateUI();saveGame();toast(kind.toUpperCase()+' upgraded to Level '+player.gear[kind]+'!');}
+function upgradeGear(kind){const lv=player.gear[kind];if(lv>=5){toast(kind+' MAX LEVEL par hai.');return;}const cost=upgradeCost(lv);if(player.xp<cost){toast('XP kam hain: upgrade ke liye '+cost+' XP chahiye.');return;}player.xp-=cost;player.gear[kind]++;updateUI();saveGame();toast(kind.toUpperCase()+' upgraded to Level '+player.gear[kind]+'! (-'+cost+' XP)');}
 $('careerClose').addEventListener('click',closeCareer);$('jobAction').addEventListener('click',jobAction);$('upgradeSword').addEventListener('click',()=>upgradeGear('sword'));$('upgradeAxe').addEventListener('click',()=>upgradeGear('axe'));$('upgradePickaxe').addEventListener('click',()=>upgradeGear('pickaxe'));
 
 function toggleInventory(){inventoryOpen=!inventoryOpen;$('inventory').style.display=inventoryOpen?'block':'none';if(inventoryOpen&&mapOpen)toggleMap(false);if(inventoryOpen&&careerOpen)closeCareer();if(inventoryOpen&&document.pointerLockElement)document.exitPointerLock?.();}
