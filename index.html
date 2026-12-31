@@ -501,7 +501,15 @@ const houseDesignStyles={
  'East Watch House':'lookout','Meadow Cottage':'thatch','Riverside Cottage':'river','Southgate Residence':'villa'
 };
 const houseWallPalette=[0xe8d7b4,0xd9e3c8,0xe9c9a9,0xc9dce0,0xe6d8cf,0xe1c9da,0xe8dfb8,0xc9bba5,0xd9c7a8,0xc7d5c7,0xe2c3a2,0xd4d0bd,0xd8c0a7,0xbdd2c3,0xd7d2c7,0xc9b18f,0xe5d0c0,0xb9c8c8,0xd9d0b6,0xe5d5b8,0xb9d0cf,0xe6d4ad];
-const houseRoofPalette=[0x884a43,0x3e6877,0x6d5948,0x58784f,0x76547d,0x9b5e40,0x76503d,0x456b78,0x7b5548,0x394b51,0x714348,0x8a4c32,0x66517e,0x466d67,0x77736a,0x41464b,0x6c8a79,0x4c5967,0x555f77,0x8d6544,0x426d77,0x7b5945];
+const houseRoofPalette=[0x8d4638,0xb85c36,0x4b8061,0x78523d,0xc36a3e,0x3d7182,0x687a45,0x7f6192,0x9b514d,0x48565e,0x6d493a,0xd18b48,0x496f91,0x4f815d,0x77766f,0x764d3f,0x6c9d83,0x53677d,0x8a6548,0xa77a47,0x477c83,0x6f8050];
+const houseRoofColorByName={
+ 'Town Hall':0x8d4638,'North House':0xb85c36,'East House':0x4b8061,'West House':0x78523d,
+ 'South House':0xc36a3e,'Merchant House':0x3d7182,'Northwest House':0x687a45,'Northeast House':0x7f6192,
+ 'Southeast House':0x9b514d,'Workshop':0x48565e,'Copper Inn':0x6d493a,'Baker House':0xd18b48,
+ 'Tailor House':0x496f91,'Herbalist House':0x4f815d,'Frontier Museum':0x77766f,
+ 'South Blacksmith':0x764d3f,'South Flower Shop':0x6c9d83,'West Watch House':0x53677d,
+ 'East Watch House':0x8a6548,'Meadow Cottage':0xa77a47,'Riverside Cottage':0x477c83,'Southgate Residence':0x6f8050
+};
 const houseTimberPalette=[0x553a2b,0x67452f,0x4c4034,0x594331,0x57402f,0x765038,0x403a32,0x665040,0x4a4140,0x3c4441,0x5d3b2d,0x70432c,0x4b3d3b,0x4b5648,0x5b5145,0x45423b,0x5d473b,0x434b50,0x4a4440,0x72533a,0x46595a,0x5f4836];
 
 // Buildings with front doors; every door opens to a separate walkable interior room.
@@ -511,7 +519,7 @@ function buildHouse(name,x,z,size=1,type='house'){
   const index=doors.length, design=houseDesignStyles[name]||'gable';
   const plaster=mat('housePlaster'+index,houseWallPalette[index%houseWallPalette.length]);
   const timber=mat('houseTimber'+index,houseTimberPalette[index%houseTimberPalette.length]);
-  const roofMatLocal=mat('houseRoof'+index,houseRoofPalette[index%houseRoofPalette.length]);
+  const roofMatLocal=mat('houseRoof'+index,houseRoofColorByName[name]??houseRoofPalette[index%houseRoofPalette.length]);
   const facadeAccent=mat('houseAccent'+index,[0xb9824f,0x527d88,0x9a694d,0x67845a,0x9374a6,0xc18a4c,0x647f92][index%7]);
   const foundation=box(house,w+.5,.62,d+.5,mat('houseFoundation'+index,0x9b9b85),0,.31,0,{cast:true});
   const body=box(house,w,h,d,plaster,0,.62+h/2,0,{cast:true});
@@ -562,11 +570,18 @@ function buildHouse(name,x,z,size=1,type='house'){
   }else if(design==='hip'||design==='mansard'||design==='oven'||design==='classical'||design==='villa'){
    roofPeak=roofEave+(design==='mansard'?3.5:3.0)*size;addPyramid(house,rx,rz,roofEave,roofPeak,roofMatLocal);
    if(design==='mansard'){box(house,w*.48,.75*size,d*.42,roofMatLocal,0,roofPeak-.25*size,0,{cast:true});box(house,w*.5,.12,d*.44,timber,0,roofPeak+.12*size,0);}
-  }else if(design==='dome'||design==='conservatory'){
-   roofPeak=roofEave+2.7*size;const domeMat=design==='conservatory'?mat('glassDome'+index,0x9bc8bc,.22,{metalness:.16,transparent:true,opacity:.82}):roofMatLocal;
-   sphere(house,1,14,domeMat,0,roofEave+.15*size,0,rx,2.75*size,rz);
-   cylinder(house,.16*size,.2*size,.9*size,8,goldMat,0,roofPeak+.1*size,0);
+  }else if(design==='dome'||design==='conservatory'||design==='oven'){
+   roofPeak=roofEave+(design==='oven'?2.0:2.7)*size;const domeMat=design==='conservatory'?mat('glassDome'+index,0x9bc8bc,.22,{metalness:.16,transparent:true,opacity:.82}):roofMatLocal;
+   sphere(house,1,14,domeMat,0,roofEave+(design==='oven'?.05:.15)*size,0,rx, (design==='oven'?1.95:2.75)*size,rz);
+   if(design!=='oven')cylinder(house,.16*size,.2*size,.9*size,8,goldMat,0,roofPeak+.1*size,0);
    if(design==='conservatory')for(let a=0;a<8;a++){const rib=box(house,.09,.12,d*1.16,whiteMat,0,roofEave+1.35*size,0);rib.rotation.y=a*Math.PI/4;rib.rotation.z=(a%2?-.45:.45);}
+  }else if(design==='river'){
+   // A curved barrel-vault roof gives the riverside cottage a rounded silhouette.
+   roofPeak=roofEave+3.0*size;
+   const archGeo=new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2);
+   const arch=new THREE.Mesh(archGeo,new THREE.MeshStandardMaterial({color:roofMatLocal.color,roughness:.88,side:THREE.DoubleSide}));
+   arch.position.set(0,roofEave,0);arch.scale.set(rx,3.0*size,rz);arch.castShadow=true;arch.receiveShadow=true;house.add(arch);
+   for(const side of [-1,1])box(house,.18*size,.22*size,d*.95,timber,side*rx*.96,roofEave+.02,0);
   }else if(design==='sawtooth'){
    roofPeak=roofEave+2.1*size;
    for(let row=0;row<3;row++){const x=-w*.34+row*w*.34;const slab=box(house,w*.39,.3*size,d*1.22,roofMatLocal,x,roofEave+1.0*size,0,{cast:true});slab.rotation.z=row%2?-.28:.28;box(house,.16,h*.92,d*.95,timber,x+w*.17,roofEave-.2,0);}
@@ -577,7 +592,7 @@ function buildHouse(name,x,z,size=1,type='house'){
   }else if(design==='thatch'){
    roofPeak=roofEave+4.4*size;cone(house,Math.max(rx,rz)*1.08,4.7*size,8,roofMatLocal,0,roofEave+2.25*size,0);
    for(let band=0;band<3;band++){const torus=new THREE.Mesh(new THREE.TorusGeometry(Math.max(rx,rz)*(.88-band*.2),.11*size,5,16),timber);torus.rotation.x=Math.PI/2;torus.position.y=roofEave+.55*size+band*1.05*size;house.add(torus);}
-  }else if(design==='hall'||design==='tower'||design==='inn'||design==='market'||design==='tall'||design==='greenhouse'||design==='river'||design==='cross'){
+  }else if(design==='hall'||design==='tower'||design==='inn'||design==='market'||design==='tall'||design==='greenhouse'||design==='cross'){
    roofPeak=roofEave+(design==='tall'?4.5:(design==='hall'?4.0:3.2))*size;
    const roofMaterial=design==='greenhouse'?mat('greenhouseRoof'+index,0x7eafb1,.2,{transparent:true,opacity:.8}):roofMatLocal;
    addGable(house,rx,rz,roofEave,roofPeak,roofMaterial);
@@ -589,7 +604,8 @@ function buildHouse(name,x,z,size=1,type='house'){
    }
    if(design==='greenhouse')for(let k=-2;k<=2;k++)box(house,.075,.12,d*1.15,whiteMat,k*w*.19,roofEave+1.5*size,0);
   }else{
-   roofPeak=roofEave+3.2*size;addGable(house,rx,rz,roofEave,roofPeak,roofMatLocal);
+   // The standard cottage roof is a clearly peaked triangular A-frame.
+   roofPeak=roofEave+4.15*size;addGable(house,rx,rz,roofEave,roofPeak,roofMatLocal);
   }
   // Distinct street-facing structures make shopfronts, civic buildings and homes readable apart.
   if(design==='market'||design==='oven'||design==='greenhouse'||design==='conservatory'){
