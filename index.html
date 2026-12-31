@@ -316,10 +316,10 @@ const biomeZones=[
 ];
 // Clear, direct lanes connect each town gate to its matching biome.
 function biomeRouteZone(x,z){
- const halfWidth=92;
- if(Math.abs(x)<halfWidth&&z< -82&&z> -610)return biomeZones[0];
- if(Math.abs(z)<halfWidth&&x>82&&x<610)return biomeZones[1];
- if(Math.abs(x)<halfWidth&&z>82&&z<610)return biomeZones[2];
+ const sideRouteWidth=92,desertRouteHalfWidth=260;
+ if(Math.abs(x)<sideRouteWidth&&z< -82&&z> -610)return biomeZones[0];
+ if(Math.abs(z)<desertRouteHalfWidth&&x>82&&x<610)return biomeZones[1];
+ if(Math.abs(x)<sideRouteWidth&&z>82&&z<610)return biomeZones[2];
  return null;
 }
 function isBiomeRouteCorridor(x,z){return !!biomeRouteZone(x,z);}
@@ -1003,7 +1003,7 @@ buildBiomeTrail(0,440,16,720,cobbleMat);
 // Biome-colored open ground reaches right from each gate; no central forest strip.
 function biomeRouteGround(x,z,w,d,color,rotation=0){const m=mat('routeGround_'+color,color,.98);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rotation;mesh.position.set(x,.085,z);mesh.receiveShadow=true;world.add(mesh);}
 biomeRouteGround(0,-385,184,610,0xd9edf4);
-biomeRouteGround(385,0,610,184,0xdab66f,Math.PI/2);
+biomeRouteGround(385,0,610,520,0xdab66f,Math.PI/2);
 biomeRouteGround(0,385,184,610,0x315b37);
 for(const zone of biomeZones)buildBiomeTerrain(zone);
 
@@ -1015,10 +1015,10 @@ for(const side of [-1,1])for(const z of [-128,-184,-240]){
  if(z!==-184){const spire=cone(world,3.0,8.5,6,gateIce,x+side*3,4.25,z-3);spire.rotation.z=side*.08;}
 }
 const gateDune=mat('gateRouteDune',0xe3c27e,.98),gateMesa=mat('gateRouteMesa',0xa77d4d,.96);
-for(const along of [128,184,240])for(const side of [-1,1]){
- const z=side*78;
- sphere(world,1,8,gateDune,along,.42,z,17,1.5,9.5);
- if(along!==184){const mesa=cone(world,4.0,10,6,gateMesa,along+8,.9,z+side*4);mesa.rotation.z=.05*side;}
+for(const along of [128,184,240,300])for(const side of [-1,1]){
+ const z=side*205;
+ sphere(world,1,8,gateDune,along,.42,z,24,1.8,15);
+ if(along!==184&&along!==300){const mesa=cone(world,5.0,12,6,gateMesa,along+10,1.0,z+side*7);mesa.rotation.z=.05*side;}
 }
 // The south road becomes woodland immediately; trees stand on its shoulders, not in the walking lane.
 for(const side of [-1,1])for(const z of [126,184,242,300])makeTree(side*78,z,1.0+((z/58)%2)*.08,false,'gate-forest-tree-'+side+'-'+z);
