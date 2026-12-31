@@ -173,7 +173,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js';
 import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/RenderPass.js';
-import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/SSAOPass.js';
 import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/OutputPass.js';
 
@@ -194,7 +193,7 @@ scene.add(skyDome);
 const camera = new THREE.PerspectiveCamera(57, innerWidth/innerHeight, 0.1, 1650);
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.34;
@@ -205,24 +204,19 @@ renderer.info.autoReset = true;
 renderer.physicallyCorrectLights = true;
 document.body.appendChild(renderer.domElement);
 
-// Cinematic post-processing: soft contact shading, restrained bloom and final color output.
+// Balanced post-processing: subtle bloom remains, expensive SSAO is removed.
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-const ssaoPass = new SSAOPass(scene,camera,innerWidth,innerHeight);
-ssaoPass.kernelRadius = 7;
-ssaoPass.minDistance = 0.004;
-ssaoPass.maxDistance = 0.13;
-composer.addPass(ssaoPass);
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.38,0.62,0.84);
-bloomPass.threshold = 0.86;
-bloomPass.strength = 0.38;
-bloomPass.radius = 0.62;
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.22,0.42,0.9);
+bloomPass.threshold = 0.9;
+bloomPass.strength = 0.2;
+bloomPass.radius = 0.38;
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
 scene.add(new THREE.HemisphereLight(0xf0fbff,0x536b43,2.65));
 const sun = new THREE.DirectionalLight(0xfff1d7,3.15); sun.position.set(-85,145,95); sun.castShadow=true;
-sun.shadow.mapSize.set(3072,3072); sun.shadow.camera.left=-195; sun.shadow.camera.right=195; sun.shadow.camera.top=195; sun.shadow.camera.bottom=-195; sun.shadow.camera.near=1; sun.shadow.camera.far=430; sun.shadow.bias=-0.00018; sun.shadow.normalBias=0.035; sun.shadow.radius=4; scene.add(sun);
+sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-195; sun.shadow.camera.right=195; sun.shadow.camera.top=195; sun.shadow.camera.bottom=-195; sun.shadow.camera.near=1; sun.shadow.camera.far=430; sun.shadow.bias=-0.00018; sun.shadow.normalBias=0.035; sun.shadow.radius=4; scene.add(sun);
 const ambient = new THREE.AmbientLight(0xd6eaff,0.38); scene.add(ambient);
 const fillLight = new THREE.DirectionalLight(0x9fd8ff,0.72); fillLight.position.set(70,35,-60); scene.add(fillLight);
 const mats = {};
@@ -673,7 +667,7 @@ function makeVillager(name,x,z,coat,hair){
  // Small readable work props: axe, watering can, hammer.
  if(role==='lumberjack'||role==='blacksmith'){const tool=new THREE.Group();tool.position.set(.18,-.34,-.04);armR.add(tool);cylinder(tool,.045,.06,.62,6,woodMat,0,.05,0);box(tool,role==='lumberjack'?.42:.25,.22,.12,role==='lumberjack'?mat('villagerAxe',0x9aa8b0):goldMat,.15,.36,0);npc.workTool=tool;}
  if(role==='gardener'){const can=new THREE.Group();can.position.set(.18,-.35,0);armR.add(can);cylinder(can,.18,.2,.32,8,mat('wateringCan',0x65a6b5),0,.05,0);box(can,.08,.24,.08,woodMat,0,.26,0);npc.workTool=can;}
- townspeople.push(npc);markShadows(g,true);return npc;
+ townspeople.push(npc);markShadows(g,false);return npc;
 }
 makeVillager('Mira',-13,7,0x6b9bd2,0x593d50);makeVillager('Toma',13,8,0xb98a56,0x3c332d);
 makeVillager('Ayla',-15,-18,0x9c75bb,0x3c2f4b);makeVillager('Ren',15,-19,0x6eaa83,0x292f40);
@@ -1771,7 +1765,7 @@ document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp',
 renderer.domElement.addEventListener('click',()=>{if(gameStarted&&!inventoryOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('beforeunload',saveGame);
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));composer.setSize(innerWidth,innerHeight);});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));composer.setSize(innerWidth,innerHeight);});
 
 // A small visual hint for the entrance and dungeon paths.
 for(const p of [[-68,-28],[72,20],[-18,78]])groundPatch(p[0],p[1]+7,4,12,pathMat,.15);
