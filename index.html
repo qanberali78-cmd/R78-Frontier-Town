@@ -315,17 +315,24 @@ const biomeZones=[
  {id:'forest',name:'Greenveil Forest',title:'GREENVEIL · FOREST BIOME',x:0,z:625,r:390,ground:0x315b37,accent:0x83b96b,mapFill:'#3e7547'}
 ];
 // Clear, direct lanes connect each town gate to its matching biome.
-function isBiomeRouteCorridor(x,z){
- return (Math.abs(x)<58&&z< -82&&z> -610)||(Math.abs(z)<58&&x>82&&x<610)||(Math.abs(x)<58&&z>82&&z<610);
+function biomeRouteZone(x,z){
+ const halfWidth=92;
+ if(Math.abs(x)<halfWidth&&z< -82&&z> -610)return biomeZones[0];
+ if(Math.abs(z)<halfWidth&&x>82&&x<610)return biomeZones[1];
+ if(Math.abs(x)<halfWidth&&z>82&&z<610)return biomeZones[2];
+ return null;
 }
+function isBiomeRouteCorridor(x,z){return !!biomeRouteZone(x,z);}
 function zoneBoundaryRadius(zone,angle){
  const seed=zone.id==='ice' ? 0.7 : (zone.id==='desert' ? 1.9 : 3.2);
  return zone.r*(1+.055*Math.sin(angle*3+seed)+.035*Math.sin(angle*7+seed*1.7)+.02*Math.cos(angle*11-seed));
 }
 function biomeAt(x,z){
+ const routeZone=biomeRouteZone(x,z);if(routeZone)return routeZone;
  return biomeZones.find(zone=>{const dx=x-zone.x,dz=z-zone.z,angle=Math.atan2(dz,dx);return Math.hypot(dx,dz)<=zoneBoundaryRadius(zone,angle);})||null;
 }
 function inBiomeArea(x,z,pad=0){
+ if(biomeRouteZone(x,z))return true;
  return biomeZones.some(zone=>{const dx=x-zone.x,dz=z-zone.z,angle=Math.atan2(dz,dx);return Math.hypot(dx,dz)<=zoneBoundaryRadius(zone,angle)+pad;});
 }
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),grassMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.04;ground.receiveShadow=true;world.add(ground);
@@ -412,6 +419,8 @@ function buildGate(x,z,rotation,label){
       box(leaf,.12,5.6,.56,darkStone,px-.4,2.72,.03);
       for(const yy of [.45,5.0])sphere(leaf,.09,6,goldMat,px,yy,.31);
     }
+    // Extra inner-edge plank reaches the centre line so the closed double door has no gap.
+    box(leaf,1.26,5.45,.5,gateWood,sign*10.63,2.72,0,{cast:true});
     box(leaf,10.5,.34,.64,iron,sign*5.0,.78,.03,{cast:true});
     box(leaf,10.5,.34,.64,iron,sign*5.0,4.72,.03,{cast:true});
     const brace=box(leaf,11.8,.28,.6,gateWood,sign*5.45,2.75,.05,{cast:true});brace.rotation.z=side<0?-.62:.62;
@@ -724,26 +733,26 @@ function makeRockNode(x,z,scale=1,idOverride=null){const g=new THREE.Group();g.p
 // Preserve Prototype 02 resource IDs while moving old harvest nodes beyond the expanded wall.
 function relocateOutside(x,z,targetRadius){const len=Math.hypot(x,z)||1;return [x/len*targetRadius,z/len*targetRadius];}
 const legacyTreeSpots=[[-54,-24],[-62,-5],[-51,27],[-44,53],[-20,61],[12,58],[35,49],[57,32],[63,5],[48,-34],[21,-58],[-18,-57],[-48,-44],[-72,18],[70,-18],[-2,75],[39,68],[-66,-34]];
-for(let i=0;i<legacyTreeSpots.length;i++){const [x,z]=legacyTreeSpots[i],id='tree:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,96+(i%5)*5);makeTree(p[0],p[1],.92+(i%4)*.1,false,id);}
+for(let i=0;i<legacyTreeSpots.length;i++){const [x,z]=legacyTreeSpots[i],id='tree:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,96+(i%5)*5);if(!isBiomeRouteCorridor(p[0],p[1]))makeTree(p[0],p[1],.92+(i%4)*.1,false,id);}
 // Retain the old circular-ring harvest IDs, relocating their visible trunks into the outer woodland.
-for(let i=0;i<20;i++){const a=i*2.399,r=77+(i%4)*5,x=Math.cos(a)*r,z=Math.sin(a)*r,id='tree:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,105+(i%6)*5);makeTree(p[0],p[1],.88+(i%3)*.12,false,id);}
+for(let i=0;i<20;i++){const a=i*2.399,r=77+(i%4)*5,x=Math.cos(a)*r,z=Math.sin(a)*r,id='tree:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,105+(i%6)*5);if(!isBiomeRouteCorridor(p[0],p[1]))makeTree(p[0],p[1],.88+(i%3)*.12,false,id);}
 // Dense but spaced woodland belts, with varied canopy sizes and silhouettes.
 for(let i=0;i<34;i++){
   const a=i*2.399963, r=96+(i%9)*7 + Math.sin(i*1.7)*3;
   const x=Math.cos(a)*r,z=Math.sin(a)*r;
-  makeTree(x,z,.78+(i%5)*.13,false);
+  if(!isBiomeRouteCorridor(x,z))makeTree(x,z,.78+(i%5)*.13,false);
 }
 // Additional small groves create fuller greenery around the roads and dungeons.
 for(let grove=0;grove<7;grove++){
   const a=grove/7*Math.PI*2,cx=Math.cos(a)*119,cz=Math.sin(a)*119;
-  for(let j=0;j<3;j++){const ang=j*2.4+grove*.7,rr=7+(j%2)*3;makeTree(cx+Math.cos(ang)*rr,cz+Math.sin(ang)*rr,.82+(j%3)*.12,false);}
+  for(let j=0;j<3;j++){const ang=j*2.4+grove*.7,rr=7+(j%2)*3,tx=cx+Math.cos(ang)*rr,tz=cz+Math.sin(ang)*rr;if(!isBiomeRouteCorridor(tx,tz))makeTree(tx,tz,.82+(j%3)*.12,false);}
 }
 // Legacy rocks keep their IDs so saved mining progress remains intact.
 const oldRockSpots=[[-55,-36],[-63,7],[34,53],[48,-18],[18,65],[-46,-54],[69,36],[-72,42],[56,-55],[-13,78]];
-for(let i=0;i<oldRockSpots.length;i++){const [x,z]=oldRockSpots[i],id='rock:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,99+(i%4)*6);makeRockNode(p[0],p[1],.95+(i%3)*.1,id);}
-for(let i=0;i<20;i++){const a=i*2.399,r=96+(i%7)*9;makeRockNode(Math.cos(a)*r,Math.sin(a)*r,.72+(i%4)*.12);}
+for(let i=0;i<oldRockSpots.length;i++){const [x,z]=oldRockSpots[i],id='rock:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,99+(i%4)*6);if(!isBiomeRouteCorridor(p[0],p[1]))makeRockNode(p[0],p[1],.95+(i%3)*.1,id);}
+for(let i=0;i<20;i++){const a=i*2.399,r=96+(i%7)*9,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!isBiomeRouteCorridor(x,z))makeRockNode(x,z,.72+(i%4)*.12);}
 function makeHerbNode(x,z,id){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);for(let i=0;i<5;i++){const a=i*1.256;const stem=cylinder(g,.025,.04,.48,5,leafMat,Math.cos(a)*.18,.24,Math.sin(a)*.18);stem.rotation.z=Math.cos(a)*.22;const petal=sphere(g,.13,7,i%2?mat('herbFlowerA',0xc18cf0):mat('herbFlowerB',0xf2d477),Math.cos(a)*.18,.53,Math.sin(a)*.18,.9,.7,.9);}sphere(g,.1,7,goldMat,0,.55,0);const respawnAt=savedResourceRespawns.get(id)||(savedHarvested.has(id)?Date.now()+600000:0);const active=!savedHarvested.has(id)||respawnAt<=Date.now();g.visible=active;resourceNodes.push({id,kind:'herb',mesh:g,x,z,active,respawnAt:active?0:respawnAt,radius:.55});}
-for(let i=0;i<24;i++){const a=i*2.399,r=94+(i%6)*9;makeHerbNode(Math.cos(a)*r,Math.sin(a)*r,'herb:'+i);}
+for(let i=0;i<24;i++){const a=i*2.399,r=94+(i%6)*9,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!isBiomeRouteCorridor(x,z))makeHerbNode(x,z,'herb:'+i);}
 function makeCrystalCluster(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);const cm=mat('wildCrystal'+Math.round(x),0x65cddd,.28,{metalness:.25,emissive:0x176f89,emissiveIntensity:.24});for(let i=0;i<5;i++){const c=cone(g,.45*scale+(i%2)*.18,1.5*scale+(i%3)*.65,6,cm,(i-2)*.42,.8*scale,Math.sin(i*1.4)*.35);c.rotation.z=(i-2)*.09;}sphere(g,.2*scale,7,cm,0,.25,0);}
 for(const q of [[-126,-52],[127,53],[-49,134],[61,-141],[-91,88],[96,-92]])makeCrystalCluster(q[0],q[1],.8+Math.abs(q[0]%3)*.1);
 // Fern-like tufts and flowering patches provide a richer forest floor.
@@ -993,10 +1002,26 @@ buildBiomeTrail(440,0,16,720,pathMat,Math.PI/2);
 buildBiomeTrail(0,440,16,720,cobbleMat);
 // Biome-colored open ground reaches right from each gate; no central forest strip.
 function biomeRouteGround(x,z,w,d,color,rotation=0){const m=mat('routeGround_'+color,color,.98);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rotation;mesh.position.set(x,.085,z);mesh.receiveShadow=true;world.add(mesh);}
-biomeRouteGround(0,-385,104,610,0xd9edf4);
-biomeRouteGround(385,0,610,104,0xdab66f,Math.PI/2);
-biomeRouteGround(0,385,104,610,0x315b37);
+biomeRouteGround(0,-385,184,610,0xd9edf4);
+biomeRouteGround(385,0,610,184,0xdab66f,Math.PI/2);
+biomeRouteGround(0,385,184,610,0x315b37);
 for(const zone of biomeZones)buildBiomeTerrain(zone);
+
+// Matching biome scenery begins beside each gate instead of showing generic woodland first.
+const gateSnow=mat('gateRouteSnow',0xe6f3f7,.96),gateIce=mat('gateRouteIce',0x76c5d8,.32,{metalness:.18});
+for(const side of [-1,1])for(const z of [-128,-184,-240]){
+ const x=side*78;
+ sphere(world,1,8,gateSnow,x,.45,z,7.5,1.4,5.8);
+ if(z!==-184){const spire=cone(world,3.0,8.5,6,gateIce,x+side*3,4.25,z-3);spire.rotation.z=side*.08;}
+}
+const gateDune=mat('gateRouteDune',0xe3c27e,.98),gateMesa=mat('gateRouteMesa',0xa77d4d,.96);
+for(const along of [128,184,240])for(const side of [-1,1]){
+ const z=side*78;
+ sphere(world,1,8,gateDune,along,.42,z,17,1.5,9.5);
+ if(along!==184){const mesa=cone(world,4.0,10,6,gateMesa,along+8,.9,z+side*4);mesa.rotation.z=.05*side;}
+}
+// The south road becomes woodland immediately; trees stand on its shoulders, not in the walking lane.
+for(const side of [-1,1])for(const z of [126,184,242,300])makeTree(side*78,z,1.0+((z/58)%2)*.08,false,'gate-forest-tree-'+side+'-'+z);
 
 // Extra wilderness density:
 
