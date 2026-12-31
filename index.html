@@ -482,7 +482,7 @@ buildGate(83,0,Math.PI/2,'EAST · DESERT');
 buildGate(0,83,0,'SOUTH · FOREST');
 // Three cobbled roads connect the biome gates with the Town Hall and central market.
 const cobbleMat=mat('medievalCobble',0xb5a07b);cobbleMat.map=makeGroundTexture('cobble',3,3,37);cobbleMat.needsUpdate=true;
-groundPatch(0,-44,13,82,cobbleMat);groundPatch(0,44,13,82,cobbleMat);
+const mainTownRoad=groundPatch(0,0,13,164,cobbleMat);mainTownRoad.position.y=.12;mainTownRoad.receiveShadow=false;
 groundPatch(44,0,13,82,pathMat,Math.PI/2);
 // Removed the pale plaza overlay: it crossed the main cobblestone road and caused the bright centre strip.
 // Small paved aprons outside each entrance.
