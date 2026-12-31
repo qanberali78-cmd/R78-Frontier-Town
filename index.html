@@ -484,11 +484,11 @@ buildGate(0,83,0,'SOUTH · FOREST');
 const cobbleMat=mat('medievalCobble',0xb5a07b);cobbleMat.map=makeGroundTexture('cobble',3,3,37);cobbleMat.needsUpdate=true;
 groundPatch(0,-44,13,82,cobbleMat);groundPatch(0,44,13,82,cobbleMat);
 groundPatch(44,0,13,82,pathMat,Math.PI/2);
-groundPatch(0,0,39,31,pathMat);
+const townPlazaPatch=groundPatch(0,0,39,31,pathMat);townPlazaPatch.position.y=.065;
 // Small paved aprons outside each entrance.
 for(const p of [[0,-93],[0,93],[93,0]])groundPatch(p[0],p[1],20,24,pathMat,p[0]===0?0:Math.PI/2);
 // Plaza, small paths and decorative lamps.
-groundPatch(-25,-3,7,48,pathMat,Math.PI/2);groundPatch(25,3,7,48,pathMat,Math.PI/2);
+const westPlazaWalk=groundPatch(-25,-3,7,48,pathMat,Math.PI/2);westPlazaWalk.position.y=.052;const eastPlazaWalk=groundPatch(25,3,7,48,pathMat,Math.PI/2);eastPlazaWalk.position.y=.052;
 function lamp(x,z){cylinder(world,.13,.18,3,7,darkStone,x,1.5,z);sphere(world,.42,7,mat('lampGlow',0xffd27b,.4,{emissive:0x9d5a12,emissiveIntensity:.5}),x,3.2,z);}
 for(const p of [[-15,0],[15,0],[0,-15],[0,15],[-29,20],[29,20],[-29,-20],[29,-20],[0,-38],[0,38],[-38,0],[38,0]])lamp(p[0],p[1]);
 
