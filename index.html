@@ -222,6 +222,44 @@ const fillLight = new THREE.DirectionalLight(0x9fd8ff,0.72); fillLight.position.
 const mats = {};
 function mat(name,color,roughness=1,extra={}) { if(!mats[name]) mats[name]=new THREE.MeshStandardMaterial({color,roughness,flatShading:false,...extra}); return mats[name]; }
 const grassMat=mat('grass',0x345b35), pathMat=mat('path',0xcab080), stoneMat=mat('stone',0x9aa5a0), darkStone=mat('darkStone',0x4a5960), woodMat=mat('wood',0x69432f), plankMat=mat('plank',0xb9824f), roofMat=mat('roof',0x8e4d43), wallMat=mat('wall',0xe6d4ad), waterMat=mat('water',0x45bfe2,.28,{transparent:true,opacity:.86}), leafMat=mat('leaf',0x245c35), leafLight=mat('leafLight',0x477f42), goldMat=mat('gold',0xd6a64e), whiteMat=mat('white',0xf7f2df);
+// Procedural surface maps give grass, dirt, cobbles and each biome visible ground detail.
+ function makeGroundTexture(mode,repeatX=1,repeatY=1,seed=1){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,256,256);
+  let state=seed>>>0;const rnd=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
+  if(mode==='cobble'){
+   for(let y=-4,row=0;y<264;y+=27,row++)for(let x=-6+(row%2)*13;x<264;x+=42){
+    const shade=190+Math.floor(rnd()*45),pad=2+rnd()*2;
+    ctx.fillStyle='rgba(105,91,72,.18)';ctx.fillRect(x+pad-1,y+pad-1,37,21);
+    ctx.fillStyle='rgba('+shade+','+(shade-8)+','+(shade-25)+',.18)';
+    ctx.beginPath();ctx.roundRect(x+pad,y+pad,36-pad*2,20-pad*2,3);ctx.fill();
+    ctx.strokeStyle='rgba(92,75,54,.12)';ctx.lineWidth=1;ctx.stroke();
+   }
+  }else{
+   const count=mode==='grass'?1900:1450;
+   for(let i=0;i<count;i++){
+    const x=rnd()*256,y=rnd()*256;
+    if(mode==='grass'){
+     ctx.fillStyle=rnd()>.5?'rgba(60,105,55,.14)':'rgba(205,224,148,.12)';
+     ctx.fillRect(x,y,.7+rnd()*1.8,1.4+rnd()*3.2);
+    }else if(mode==='desert'){
+     ctx.fillStyle=rnd()>.5?'rgba(150,104,49,.16)':'rgba(255,233,174,.2)';
+     ctx.beginPath();ctx.ellipse(x,y,.8+rnd()*2.2,.5+rnd()*1.3,rnd()*3,0,Math.PI*2);ctx.fill();
+    }else if(mode==='ice'){
+     ctx.fillStyle=rnd()>.5?'rgba(93,163,190,.13)':'rgba(255,255,255,.22)';
+     ctx.beginPath();ctx.arc(x,y,.6+rnd()*2.4,0,Math.PI*2);ctx.fill();
+    }else{
+     ctx.fillStyle=rnd()>.5?'rgba(29,78,39,.17)':'rgba(175,206,112,.14)';
+     ctx.beginPath();ctx.ellipse(x,y,1+rnd()*2.5,.6+rnd()*1.8,rnd()*3,0,Math.PI*2);ctx.fill();
+    }
+   }
+  }
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(repeatX,repeatY);
+  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+ }
+ grassMat.map=makeGroundTexture('grass',180,180,11);grassMat.needsUpdate=true;
+ pathMat.map=makeGroundTexture('desert',4,4,23);pathMat.needsUpdate=true;
 const world = new THREE.Group(); scene.add(world);
 const interiorGroup = new THREE.Group(); interiorGroup.visible=false; scene.add(interiorGroup);
 const clock = new THREE.Clock();
@@ -454,13 +492,27 @@ groundPatch(0,0,38,32,pathMat);groundPatch(-25,-3,7,48,pathMat,Math.PI/2);ground
 function lamp(x,z){cylinder(world,.13,.18,3,7,darkStone,x,1.5,z);sphere(world,.42,7,mat('lampGlow',0xffd27b,.4,{emissive:0x9d5a12,emissiveIntensity:.5}),x,3.2,z);}
 for(const p of [[-15,0],[15,0],[0,-15],[0,15],[-29,20],[29,20],[-29,-20],[29,-20],[0,-38],[0,38],[-38,0],[38,0]])lamp(p[0],p[1]);
 
+const houseDesignStyles={
+ 'Town Hall':'hall','North House':'gable','East House':'terrace','West House':'hip',
+ 'South House':'cross','Merchant House':'market','Northwest House':'tower','Northeast House':'dome',
+ 'Southeast House':'mansard','Workshop':'sawtooth','Copper Inn':'inn','Baker House':'oven',
+ 'Tailor House':'tall','Herbalist House':'greenhouse','Frontier Museum':'classical',
+ 'South Blacksmith':'forge','South Flower Shop':'conservatory','West Watch House':'watch',
+ 'East Watch House':'lookout','Meadow Cottage':'thatch','Riverside Cottage':'river','Southgate Residence':'villa'
+};
+const houseWallPalette=[0xe8d7b4,0xd9e3c8,0xe9c9a9,0xc9dce0,0xe6d8cf,0xe1c9da,0xe8dfb8,0xc9bba5,0xd9c7a8,0xc7d5c7,0xe2c3a2,0xd4d0bd,0xd8c0a7,0xbdd2c3,0xd7d2c7,0xc9b18f,0xe5d0c0,0xb9c8c8,0xd9d0b6,0xe5d5b8,0xb9d0cf,0xe6d4ad];
+const houseRoofPalette=[0x884a43,0x3e6877,0x6d5948,0x58784f,0x76547d,0x9b5e40,0x76503d,0x456b78,0x7b5548,0x394b51,0x714348,0x8a4c32,0x66517e,0x466d67,0x77736a,0x41464b,0x6c8a79,0x4c5967,0x555f77,0x8d6544,0x426d77,0x7b5945];
+const houseTimberPalette=[0x553a2b,0x67452f,0x4c4034,0x594331,0x57402f,0x765038,0x403a32,0x665040,0x4a4140,0x3c4441,0x5d3b2d,0x70432c,0x4b3d3b,0x4b5648,0x5b5145,0x45423b,0x5d473b,0x434b50,0x4a4440,0x72533a,0x46595a,0x5f4836];
+
 // Buildings with front doors; every door opens to a separate walkable interior room.
 function buildHouse(name,x,z,size=1,type='house'){
   const house=new THREE.Group();house.position.set(x,0,z);world.add(house);
   const w=(type==='hall'?15:(type==='museum'?13:9.2))*size,d=(type==='hall'?12.5:(type==='museum'?10.5:8.4))*size,h=(type==='hall'?7.2:(type==='museum'?6.2:5.5))*size;
-  const plasterColors=[0xe8d7b4,0xd9e3c8,0xe9c9a9,0xc9dce0,0xe6d8cf,0xe1c9da,0xe8dfb8];
-  const roofColors=[0x884a43,0x3e6877,0x6d5948,0x58784f,0x76547d,0x9b5e40];
-  const index=doors.length, plaster=mat('housePlaster'+index,plasterColors[index%plasterColors.length]), timber=mat('houseTimber'+index,index%3===0?0x553a2b:0x67452f), roofMatLocal=mat('houseRoof'+index,roofColors[index%roofColors.length]);
+  const index=doors.length, design=houseDesignStyles[name]||'gable';
+  const plaster=mat('housePlaster'+index,houseWallPalette[index%houseWallPalette.length]);
+  const timber=mat('houseTimber'+index,houseTimberPalette[index%houseTimberPalette.length]);
+  const roofMatLocal=mat('houseRoof'+index,houseRoofPalette[index%houseRoofPalette.length]);
+  const facadeAccent=mat('houseAccent'+index,[0xb9824f,0x527d88,0x9a694d,0x67845a,0x9374a6,0xc18a4c,0x647f92][index%7]);
   const foundation=box(house,w+.5,.62,d+.5,mat('houseFoundation'+index,0x9b9b85),0,.31,0,{cast:true});
   const body=box(house,w,h,d,plaster,0,.62+h/2,0,{cast:true});
   // Main front door, framed with carved timber and a brass handle.
@@ -491,30 +543,78 @@ function buildHouse(name,x,z,size=1,type='house'){
   }
   addWindow(-w*.29,2.9*size,d/2+.16*size, size);
   addWindow(w*.29,2.9*size,d/2+.16*size, size);
-  // Pitched two-sided roof with visible front and rear gables.
-  const roofEave=h+.62, roofPeak=h+3.1*size, rx=w*.61, rz=d*.62;
-  function roofSurface(side){
-    const xEdge=side*rx;
-    const vertices=side<0?[
-      -rx,roofEave,-rz, 0,roofPeak,-rz, 0,roofPeak,rz,
-      -rx,roofEave,-rz, 0,roofPeak,rz, -rx,roofEave,rz
-    ]:[
-      0,roofPeak,-rz, rx,roofEave,-rz, rx,roofEave,rz,
-      0,roofPeak,-rz, rx,roofEave,rz, 0,roofPeak,rz
-    ];
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();
-    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:roofColors[index%roofColors.length],roughness:.92,flatShading:true,side:THREE.DoubleSide}));mesh.castShadow=true;mesh.receiveShadow=true;house.add(mesh);
+  // Named architectural styles: distinct roof silhouettes and skyline for every town building.
+  const roofEave=h+.62,rx=w*.61,rz=d*.62;let roofPeak=roofEave+3.1*size;
+  function roofMesh(parent,coords,material=roofMatLocal){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(coords,3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:material.color,roughness:.88,metalness:material.metalness||0,side:THREE.DoubleSide,flatShading:true,transparent:!!material.transparent,opacity:material.opacity??1}));mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+  function addGable(parent=house,rw=rx,rd=rz,baseY=roofEave,peakY=roofPeak,material=roofMatLocal){
+   roofMesh(parent,[-rw,baseY,-rd,0,peakY,-rd,0,peakY,rd,-rw,baseY,-rd,0,peakY,rd,-rw,baseY,rd,0,peakY,-rd,rw,baseY,-rd,rw,baseY,rd,0,peakY,-rd,rw,baseY,rd,0,peakY,rd],material);
+   roofMesh(parent,[-rw,baseY,rd,rw,baseY,rd,0,peakY,rd,-rw,baseY,-rd,0,peakY,-rd,rw,baseY,-rd],plaster);
+   box(parent,.3*size,.28*size,rd*2.12,timber,0,peakY,0,{cast:true});
   }
-  roofSurface(-1);roofSurface(1);
-  // Gable faces.
-  for(const faceZ of [-d/2-.04,d/2+.04]){
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute([-w/2,.62+h,faceZ,w/2,.62+h,faceZ,0,roofPeak,faceZ],3));geo.computeVertexNormals();
-    const tri=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:plasterColors[index%plasterColors.length],side:THREE.DoubleSide,flatShading:true}));house.add(tri);
+  function addPyramid(parent=house,rw=rx,rd=rz,baseY=roofEave,peakY=roofPeak,material=roofMatLocal){
+   roofMesh(parent,[-rw,baseY,-rd,rw,baseY,-rd,0,peakY,0,rw,baseY,-rd,rw,baseY,rd,0,peakY,0,rw,baseY,rd,-rw,baseY,rd,0,peakY,0,-rw,baseY,rd,-rw,baseY,-rd,0,peakY,0],material);
   }
-  // Roof ridge and eave fascia beams.
-  box(house,.3*size,.32*size,d+1.3*size,timber,0,roofPeak+.02,0,{cast:true});
-  for(const side of [-1,1]){
-    const beam=box(house,.28*size,.28*size,d+1.25*size,timber,side*rx*.5,roofEave+.02,0,{cast:true});beam.rotation.z=side*.42;
+  if(design==='terrace'||design==='watch'||design==='lookout'){
+   box(house,w*1.25,.55,d*1.24,roofMatLocal,0,roofEave+.28*size,0,{cast:true});
+   box(house,w*1.27,.85,.32,timber,0,roofEave+.82*size,d*.61,{cast:true});
+   for(const side of [-1,1])box(house,.3,.85,d*1.22,timber,side*w*.61,roofEave+.82*size,0,{cast:true});
+   roofPeak=roofEave+1.15*size;
+  }else if(design==='hip'||design==='mansard'||design==='oven'||design==='classical'||design==='villa'){
+   roofPeak=roofEave+(design==='mansard'?3.5:3.0)*size;addPyramid(house,rx,rz,roofEave,roofPeak,roofMatLocal);
+   if(design==='mansard'){box(house,w*.48,.75*size,d*.42,roofMatLocal,0,roofPeak-.25*size,0,{cast:true});box(house,w*.5,.12,d*.44,timber,0,roofPeak+.12*size,0);}
+  }else if(design==='dome'||design==='conservatory'){
+   roofPeak=roofEave+2.7*size;const domeMat=design==='conservatory'?mat('glassDome'+index,0x9bc8bc,.22,{metalness:.16,transparent:true,opacity:.82}):roofMatLocal;
+   sphere(house,1,14,domeMat,0,roofEave+.15*size,0,rx,2.75*size,rz);
+   cylinder(house,.16*size,.2*size,.9*size,8,goldMat,0,roofPeak+.1*size,0);
+   if(design==='conservatory')for(let a=0;a<8;a++){const rib=box(house,.09,.12,d*1.16,whiteMat,0,roofEave+1.35*size,0);rib.rotation.y=a*Math.PI/4;rib.rotation.z=(a%2?-.45:.45);}
+  }else if(design==='sawtooth'){
+   roofPeak=roofEave+2.1*size;
+   for(let row=0;row<3;row++){const x=-w*.34+row*w*.34;const slab=box(house,w*.39,.3*size,d*1.22,roofMatLocal,x,roofEave+1.0*size,0,{cast:true});slab.rotation.z=row%2?-.28:.28;box(house,.16,h*.92,d*.95,timber,x+w*.17,roofEave-.2,0);}
+   box(house,.5,1.8*size,.7,mat('workshopVent'+index,0x47565b),w*.35,roofPeak+.2,-d*.2,{cast:true});
+  }else if(design==='forge'){
+   roofPeak=roofEave+1.9*size;const slab=box(house,w*1.22,.36*size,d*1.2,roofMatLocal,0,roofEave+1.0*size,0,{cast:true});slab.rotation.z=-.18;
+   for(const sx of [-1,1]){box(house,1.05*size,4.4*size,1.05*size,mat('forgeChimney'+index,0x66564a),sx*w*.34,roofEave+1.25*size,-d*.22,{cast:true});box(house,1.35*size,.28*size,1.35*size,darkStone,sx*w*.34,roofEave+3.5*size,-d*.22);}
+  }else if(design==='thatch'){
+   roofPeak=roofEave+4.4*size;cone(house,Math.max(rx,rz)*1.08,4.7*size,8,roofMatLocal,0,roofEave+2.25*size,0);
+   for(let band=0;band<3;band++){const torus=new THREE.Mesh(new THREE.TorusGeometry(Math.max(rx,rz)*(.88-band*.2),.11*size,5,16),timber);torus.rotation.x=Math.PI/2;torus.position.y=roofEave+.55*size+band*1.05*size;house.add(torus);}
+  }else if(design==='hall'||design==='tower'||design==='inn'||design==='market'||design==='tall'||design==='greenhouse'||design==='river'||design==='cross'){
+   roofPeak=roofEave+(design==='tall'?4.5:(design==='hall'?4.0:3.2))*size;
+   const roofMaterial=design==='greenhouse'?mat('greenhouseRoof'+index,0x7eafb1,.2,{transparent:true,opacity:.8}):roofMatLocal;
+   addGable(house,rx,rz,roofEave,roofPeak,roofMaterial);
+   if(design==='cross'){const wing=new THREE.Group();wing.rotation.y=Math.PI/2;house.add(wing);addGable(wing,rz*.72,rx*.64,roofEave+.1,roofPeak-.55*size,roofMatLocal);}
+   if(design==='hall'){const towerX=0,towerZ=-d*.18;cylinder(house,1.35*size,1.55*size,3.5*size,8,plaster,towerX,roofPeak+1.35*size,towerZ);cone(house,2.0*size,2.6*size,8,roofMatLocal,towerX,roofPeak+4.4*size,towerZ);cylinder(house,.1,.1,1.0,8,goldMat,towerX,roofPeak+6.15*size,towerZ);}
+   if(design==='tower'||design==='inn'||design==='river'){const tx=design==='tower'?w*.32:(design==='inn'?-w*.32:w*.32),tz=-d*.22;cylinder(house,1.25*size,1.45*size,3.0*size,8,plaster,tx,roofPeak+1.05*size,tz);cone(house,1.85*size,2.3*size,8,roofMatLocal,tx,roofPeak+3.65*size,tz);}
+   if(design==='inn'||design==='market'||design==='tall'||design==='river'){
+    for(const side of [-1,1]){const dormerX=side*w*.25;box(house,1.45*size,1.35*size,.85*size,plaster,dormerX,roofEave+1.0*size,d*.48,{cast:true});cone(house,1.15*size,1.3*size,4,roofMatLocal,dormerX,roofEave+2.05*size,d*.48);}
+   }
+   if(design==='greenhouse')for(let k=-2;k<=2;k++)box(house,.075,.12,d*1.15,whiteMat,k*w*.19,roofEave+1.5*size,0);
+  }else{
+   roofPeak=roofEave+3.2*size;addGable(house,rx,rz,roofEave,roofPeak,roofMatLocal);
+  }
+  // Distinct street-facing structures make shopfronts, civic buildings and homes readable apart.
+  if(design==='market'||design==='oven'||design==='greenhouse'||design==='conservatory'){
+   for(let stripe=0;stripe<7;stripe++){const sx=(-3+stripe)*.72*size;const awning=box(house,.72*size,.14*size,1.3*size,stripe%2?whiteMat:facadeAccent,sx,3.05*size,d/2+1.02*size,{cast:true});awning.rotation.x=-.12;}
+   for(const sx of [-2.4,-1.2,0,1.2,2.4])box(house,.1*size,1.9*size,.09*size,whiteMat,sx*size,1.78*size,d/2+.2*size);
+  }
+  if(design==='inn'||design==='river'||design==='villa'){
+   box(house,w*.72,.18*size,1.0*size,timber,0,3.35*size,d/2+.85*size);
+   for(const sx of [-1,1]){cylinder(house,.075,.075,1.0*size,6,timber,sx*w*.36,3.0*size,d/2+1.25*size);}
+   box(house,w*.74,.13*size,.12*size,facadeAccent,0,3.65*size,d/2+1.32*size);
+  }
+  if(design==='classical'||design==='hall'){
+   for(let col=-2;col<=2;col++){cylinder(house,.16*size,.21*size,3.3*size,8,whiteMat,col*.95*size,1.75*size,d/2+.55*size);cylinder(house,.25*size,.25*size,.16*size,8,facadeAccent,col*.95*size,3.38*size,d/2+.55*size);}
+  }
+  if(design==='watch'||design==='lookout'){
+   const tx=w*.32,tz=-d*.22;box(house,3.0*size,3.2*size,3.0*size,plaster,tx,roofEave+1.5*size,tz,{cast:true});
+   for(let sx of [-1,1])box(house,.32*size,.75*size,.24*size,timber,tx+sx*1.05*size,roofEave+2.0*size,tz+d/2*.05);
+   if(design==='lookout'){cylinder(house,1.55*size,1.8*size,3.2*size,8,plaster,tx,roofEave+3.1*size,tz);cone(house,2.05*size,2.8*size,8,roofMatLocal,tx,roofEave+6.0*size,tz);}
+  }
+  if(design==='oven'){
+   sphere(house,1,12,mat('bakerOven'+index,0xb77e50),w*.48,1.5*size,d*.1,1.05*size,1.2*size,1.05*size);
+   cylinder(house,.27*size,.34*size,1.2*size,8,darkStone,w*.48,2.65*size,d*.1);
+  }
+  if(design==='forge'||design==='sawtooth'){
+   for(let k=0;k<4;k++)box(house,.1*size,.1*size,.7*size,facadeAccent,-w*.3+k*.55*size,1.1*size,d/2+.22*size);
   }
   // Chimney, porch posts, porch canopy and warm wall lamps.
   box(house,.95*size,2.5*size,.95*size,mat('chimney'+index,0x9b8570),w*.31,roofPeak-.45*size,-d*.2,{cast:true});
