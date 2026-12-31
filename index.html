@@ -110,7 +110,7 @@
   </div>
   <button id="start">ENTER THE FRONTIER</button><button id="newWorld">NEW WORLD</button>
   <div id="saveNote" class="saveNote">Auto-save: resources, monsters aur progress har kuch seconds baad save hogi.</div>
-  <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · Shift sprint · Double-tap Shift turbo boost (2.4s) · Esc mouse unlock</div>
+  <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · Shift dash / sprint · Esc mouse unlock</div>
 </div></div>
 <div id="hud">
   <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="vitals">
@@ -194,7 +194,7 @@ try{saveData=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){saveDa
 const player={pos:new THREE.Vector3(0,0,36),yaw:0,pitch:0,health:100,maxHealth:100,xp:0,wood:0,stone:0,herbs:0,crystals:0,coins:100,kills:0,potions:2,tool:1,gear:{sword:1,axe:1,pickaxe:1},woodGathered:0,stoneMined:0,herbsGathered:0,activeJob:null,completedJobs:[],inside:false,returnPos:null,attackReady:true,invulnerable:0};
 let gameStarted=false, inventoryOpen=false, mapOpen=false, careerOpen=false, paused=false, currentRoom='', currentDungeon=null, roomWidth=15, roomDepth=13, currentCareerNPC=null, currentJobDef=null;
 const keys={};
-let lastShiftTap=0,turboUntil=0;
+const MOVE_SPEED=8.2, SPRINT_SPEED=15.8;
 const colliders=[]; const buildingColliders=[]; const solidCircles=[]; const doors=[]; const gateObjects=[]; const resourceNodes=[]; const monsters=[]; const waterfallBits=[]; const dungeonPoints=[]; const townspeople=[]; const animals=[]; const animatedFoliage=[];
 const savedHarvested=new Set(saveData?.harvested||[]);
 const savedResourceRespawns=new Map((Array.isArray(saveData?.resourceRespawns)?saveData.resourceRespawns:[]).filter(v=>v&&v.id).map(v=>[v.id,Number(v.at)||0]));
@@ -1487,14 +1487,14 @@ function updatePlayer(dt){
  const forward=new THREE.Vector3(Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,Math.sin(player.yaw)),input=new THREE.Vector3();
  if(keys.KeyW||keys.ArrowUp)input.add(forward);if(keys.KeyS||keys.ArrowDown)input.sub(forward);if(keys.KeyD||keys.ArrowRight)input.add(right);if(keys.KeyA||keys.ArrowLeft)input.sub(right);
  const walking=input.lengthSq()>0;if(walking)input.normalize();
- const swim=inLake(player.pos.x,player.pos.z)&&!player.inside;const sprint=keys.ShiftLeft||keys.ShiftRight;const turbo=performance.now()<turboUntil;const speed=swim?(turbo?6.0:(sprint?4.2:3.0)):(turbo?15.5:(sprint?10.2:7.2));
- const targetVelocity=input.multiplyScalar(speed);playerVelocity.lerp(targetVelocity,1-Math.exp(-dt*(walking?13:10)));
+ const swim=inLake(player.pos.x,player.pos.z)&&!player.inside;const sprint=!!(keys.ShiftLeft||keys.ShiftRight);const speed=swim?(sprint?5.6:3.4):(sprint?SPRINT_SPEED:MOVE_SPEED);
+ const targetVelocity=input.multiplyScalar(speed);const response=walking?(sprint?22:14):18;playerVelocity.lerp(targetVelocity,1-Math.exp(-dt*response));
  if(playerVelocity.lengthSq()>.015){const nx=player.pos.x+playerVelocity.x*dt,nz=player.pos.z+playerVelocity.z*dt;if(!wallCollision(nx,player.pos.z))player.pos.x=nx;else playerVelocity.x=0;if(!wallCollision(player.pos.x,nz))player.pos.z=nz;else playerVelocity.z=0;facingYaw=Math.atan2(-playerVelocity.x,-playerVelocity.z);}
  if(player.inside){player.pos.x=THREE.MathUtils.clamp(player.pos.x,500-roomWidth/2+1,500+roomWidth/2-1);player.pos.z=THREE.MathUtils.clamp(player.pos.z,500-roomDepth/2+1,500+roomDepth/2-1);}
  if(jumpHeight>0||jumpVelocity>0){jumpVelocity-=18*dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);if(jumpHeight===0)jumpVelocity=0;}
  const moving=playerVelocity.lengthSq()>.22;playerRig.position.set(player.pos.x,(swim?.22:0)+jumpHeight,player.pos.z);
  const angleDiff=Math.atan2(Math.sin(facingYaw-playerRig.rotation.y),Math.cos(facingYaw-playerRig.rotation.y));if(moving)playerRig.rotation.y+=angleDiff*(1-Math.exp(-dt*13));else playerRig.rotation.y=-player.yaw;
- walkPhase+=dt*(moving?11:2.2);const swing=moving?Math.sin(walkPhase)*.53:Math.sin(walkPhase)*.025;armL.rotation.x=swing;
+ walkPhase+=dt*(moving?(sprint?17:12):2.2);const swing=moving?Math.sin(walkPhase)*(sprint?.68:.53):Math.sin(walkPhase)*.025;armL.rotation.x=swing;
  if(attackAnim>0){attackAnim=Math.max(0,attackAnim-dt);const progress=1-attackAnim/.42;armR.rotation.x=-Math.sin(progress*Math.PI)*1.42-.12;heldItem.rotation.z=Math.sin(progress*Math.PI)*-.38;}else{armR.rotation.x=-swing;heldItem.rotation.z=0;}
  legL.rotation.x=-swing;legR.rotation.x=swing;torso.position.y=1.0+(moving?Math.abs(Math.sin(walkPhase))*.045:Math.sin(clock.elapsedTime*2)*.012);head.position.y=1.79+(moving?Math.abs(Math.sin(walkPhase))*.035:Math.sin(clock.elapsedTime*2)*.018);
  const fwd=new THREE.Vector3(Math.sin(player.yaw),0,-Math.cos(player.yaw));const distance=player.inside?4.0:5.45;const target=new THREE.Vector3(player.pos.x,player.inside?1.35:1.55,player.pos.z);const elev=player.pitch;const horizontal=distance*Math.cos(elev);const camPos=target.clone().addScaledVector(fwd,-horizontal);camPos.y+=(player.inside?1.45:1.8)+distance*Math.sin(elev);camera.position.lerp(camPos,1-Math.exp(-dt*9));camera.lookAt(target);
@@ -1577,7 +1577,6 @@ $('newWorld').addEventListener('click',()=>{if(confirm('New World shuru karna ha
 document.addEventListener('pointerlockchange',()=>{paused=false;});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!inventoryOpen){player.yaw+=e.movementX*.0024;player.pitch-=e.movementY*.0020;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.42,1.36);}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;
- if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&gameStarted){const now=performance.now();if(lastShiftTap>0&&now-lastShiftTap<420){turboUntil=now+2400;lastShiftTap=0;toast('TURBO BOOST! 2.4 seconds');}else{lastShiftTap=now;}}
  if(e.code==='KeyE')interact();if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
 });document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(gameStarted&&!inventoryOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
