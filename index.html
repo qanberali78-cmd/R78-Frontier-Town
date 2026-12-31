@@ -232,7 +232,7 @@ function initGameAudio(){
  if(!gameAudioContext){
   gameAudioContext=new AudioCtor();
   audioMaster=gameAudioContext.createGain();audioMaster.gain.value=.92;audioMaster.connect(gameAudioContext.destination);
-  audioSfx=gameAudioContext.createGain();audioSfx.gain.value=1.0;audioSfx.connect(audioMaster);
+  audioSfx=gameAudioContext.createGain();audioSfx.gain.value=1.45;audioSfx.connect(audioMaster);
  }
  if(gameAudioContext.state==='suspended')gameAudioContext.resume().catch(()=>{});
  updateAudioButton();
