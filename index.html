@@ -488,7 +488,7 @@ groundPatch(0,0,39,31,pathMat);
 // Small paved aprons outside each entrance.
 for(const p of [[0,-93],[0,93],[93,0]])groundPatch(p[0],p[1],20,24,pathMat,p[0]===0?0:Math.PI/2);
 // Plaza, small paths and decorative lamps.
-groundPatch(0,0,38,32,pathMat);groundPatch(-25,-3,7,48,pathMat,Math.PI/2);groundPatch(25,3,7,48,pathMat,Math.PI/2);groundPatch(0,-25,8,42,pathMat);groundPatch(0,25,8,42,pathMat);
+groundPatch(-25,-3,7,48,pathMat,Math.PI/2);groundPatch(25,3,7,48,pathMat,Math.PI/2);
 function lamp(x,z){cylinder(world,.13,.18,3,7,darkStone,x,1.5,z);sphere(world,.42,7,mat('lampGlow',0xffd27b,.4,{emissive:0x9d5a12,emissiveIntensity:.5}),x,3.2,z);}
 for(const p of [[-15,0],[15,0],[0,-15],[0,15],[-29,20],[29,20],[-29,-20],[29,-20],[0,-38],[0,38],[-38,0],[38,0]])lamp(p[0],p[1]);
 
