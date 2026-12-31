@@ -92,6 +92,12 @@
   #bottom{bottom:8px!important}
 }
 
+
+/* Game audio switch */
+#audioToggle{position:absolute;right:14px;bottom:12px;pointer-events:auto;z-index:12;padding:8px 11px;border:1px solid rgba(120,197,238,.38);border-radius:9px;background:rgba(7,20,30,.88);color:#eaf7ff;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.5px;cursor:pointer;box-shadow:0 4px 15px #0005}
+#audioToggle:hover{background:rgba(21,53,72,.96)}
+@media(max-width:700px){#audioToggle{right:7px;bottom:7px;padding:7px 8px;font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -123,6 +129,7 @@
   </div>
   <div id="resources" class="panel">🪵 Wood: <b id="woodCount">0</b><br>🪨 Stone: <b id="stoneCount">0</b><br>👾 Defeated: <b id="killCount">0</b></div>
   <div id="crosshair"></div><div id="prompt" class="panel"></div><div id="toast" class="panel"></div><div id="saveStatus" class="panel">● Auto-save ready</div>
+  <button id="audioToggle" type="button" aria-label="Mute game audio">🔊 AUDIO</button>
   <div id="bottom">
     <div class="slot active" id="slot1"><span class="emoji">🗡️</span><span class="key">1</span><br>Sword</div>
     <div class="slot" id="slot2"><span class="emoji">🪓</span><span class="key">2</span><br>Axe</div>
@@ -201,8 +208,80 @@ const savedResourceRespawns=new Map((Array.isArray(saveData?.resourceRespawns)?s
 const savedDefeated=new Set(saveData?.defeated||[]);
 const savedRespawns=new Map((Array.isArray(saveData?.respawns)?saveData.respawns:[]).filter(v=>v&&v.id).map(v=>[v.id,Number(v.at)||0]));
 let saveClock=0, dirtySave=true;
+
 const tempVec=new THREE.Vector3();
 const playerVelocity=new THREE.Vector3();
+
+/* Original lightweight Web Audio: ambient adventure melody and game SFX. */
+let gameAudioContext=null, audioMaster=null, audioMusic=null, audioSfx=null;
+let musicTimer=null, musicStep=0, audioEnabled=true, footstepClock=0, wasSprinting=false;
+function gameTone(freq,duration,type='sine',volume=.08,destination=audioSfx,endFreq=null){
+ if(!gameAudioContext||!audioEnabled)return;
+ const now=gameAudioContext.currentTime,osc=gameAudioContext.createOscillator(),gain=gameAudioContext.createGain();
+ osc.type=type;osc.frequency.setValueAtTime(Math.max(1,freq),now);
+ if(endFreq)osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),now+duration);
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.018);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ osc.connect(gain);gain.connect(destination||audioSfx);osc.start(now);osc.stop(now+duration+.035);
+}
+function startAdventureMusic(){
+ if(musicTimer)return;
+ const melody=[293.66,349.23,440,392,349.23,293.66,261.63,349.23,392,440,523.25,440,392,349.23,293.66,261.63];
+ musicTimer=setInterval(()=>{
+  if(!audioEnabled||!gameAudioContext||gameAudioContext.state!=='running')return;
+  const f=melody[musicStep%melody.length];
+  gameTone(f,.52,'sine',.19,audioMusic,f*.995);
+  if(musicStep%4===0)gameTone(f/2,.9,'triangle',.105,audioMusic,f/2*.99);
+  if(musicStep%8===6)gameTone(f*1.5,.34,'sine',.075,audioMusic);
+  musicStep++;
+ },560);
+}
+function initGameAudio(){
+ if(!audioEnabled)return;
+ const AudioCtor=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtor){audioEnabled=false;updateAudioButton();return;}
+ if(!gameAudioContext){
+  gameAudioContext=new AudioCtor();
+  audioMaster=gameAudioContext.createGain();audioMaster.gain.value=.78;audioMaster.connect(gameAudioContext.destination);
+  audioMusic=gameAudioContext.createGain();audioMusic.gain.value=.34;audioMusic.connect(audioMaster);
+  audioSfx=gameAudioContext.createGain();audioSfx.gain.value=.78;audioSfx.connect(audioMaster);
+ }
+ if(gameAudioContext.state==='suspended')gameAudioContext.resume().catch(()=>{});
+ startAdventureMusic();updateAudioButton();
+}
+function updateAudioButton(){
+ const b=$('audioToggle');if(!b)return;
+ b.textContent=audioEnabled?'🔊 AUDIO':'🔇 MUTED';b.setAttribute('aria-pressed',audioEnabled?'true':'false');
+ b.setAttribute('aria-label',audioEnabled?'Mute game audio':'Enable game audio');
+}
+function toggleGameAudio(){
+ audioEnabled=!audioEnabled;
+ if(audioEnabled){initGameAudio();if(audioMaster)audioMaster.gain.setTargetAtTime(.78,gameAudioContext.currentTime,.04);gameTone(620,.12,'sine',.10,audioSfx,880);}
+ else if(audioMaster&&gameAudioContext){audioMaster.gain.setTargetAtTime(.0001,gameAudioContext.currentTime,.035);}
+ updateAudioButton();
+}
+function playGameSfx(kind){
+ if(!audioEnabled||!gameAudioContext||gameAudioContext.state!=='running')return;
+ switch(kind){
+  case 'attack':gameTone(470,.19,'sawtooth',.095,audioSfx,135);gameTone(190,.12,'triangle',.04,audioSfx,95);break;
+  case 'hit':gameTone(125,.16,'square',.10,audioSfx,58);gameTone(720,.07,'triangle',.035,audioSfx,330);break;
+  case 'defeat':gameTone(520,.14,'sine',.10,audioSfx,780);setTimeout(()=>gameTone(780,.22,'sine',.075,audioSfx,1040),90);break;
+  case 'footstep':gameTone(92,.075,'triangle',.035,audioSfx,48);break;
+  case 'dash':gameTone(155,.28,'sawtooth',.09,audioSfx,680);break;
+  case 'jump':gameTone(250,.16,'triangle',.07,audioSfx,510);break;
+  case 'chop':gameTone(175,.12,'square',.075,audioSfx,82);gameTone(520,.07,'triangle',.035,audioSfx,290);break;
+  case 'mine':gameTone(660,.09,'square',.055,audioSfx,245);gameTone(180,.12,'triangle',.05,audioSfx,90);break;
+  case 'pickup':gameTone(720,.13,'sine',.065,audioSfx,1050);break;
+  case 'reward':gameTone(523,.18,'sine',.10,audioSfx);setTimeout(()=>gameTone(659,.2,'sine',.10,audioSfx),110);setTimeout(()=>gameTone(784,.28,'sine',.10,audioSfx),220);break;
+  case 'upgrade':gameTone(392,.18,'triangle',.11,audioSfx,523);setTimeout(()=>gameTone(587,.22,'sine',.10,audioSfx,784),110);break;
+  case 'damage':gameTone(115,.24,'sawtooth',.10,audioSfx,48);break;
+  case 'door':gameTone(210,.22,'triangle',.07,audioSfx,125);break;
+  case 'ui':gameTone(590,.075,'sine',.045,audioSfx,740);break;
+ }
+}
+$('audioToggle').addEventListener('click',toggleGameAudio);
+updateAudioButton();
+
 let jumpVelocity=0,jumpHeight=0,facingYaw=0;
 
 function box(parent,w,h,d,material,x,y,z,opts={}) { const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material); mesh.position.set(x,y,z); if(opts.ry)mesh.rotation.y=opts.ry; if(opts.cast!==false)mesh.castShadow=false; mesh.receiveShadow=false; parent.add(mesh); return mesh; }
@@ -1373,8 +1452,8 @@ function openCareer(npc=null,forgeOnly=false){
  updateCareerPanel();if(document.pointerLockElement)document.exitPointerLock?.();
 }
 function closeCareer(){careerOpen=false;$('careerPanel').style.display='none';currentCareerNPC=null;currentJobDef=null;}
-function jobAction(){if(!currentJobDef)return;if(player.activeJob&&player.activeJob.id===currentJobDef.id){if(currentJobProgress()<player.activeJob.target)return;player.coins+=currentJobDef.rewardCoins;player.xp+=currentJobDef.rewardXp;player.completedJobs.push(currentJobDef.id);player.activeJob=null;toast('Job complete! +'+currentJobDef.rewardCoins+' Coins aur +'+currentJobDef.rewardXp+' XP');}else if(!player.activeJob){player.activeJob={id:currentJobDef.id,stat:currentJobDef.stat,start:statValue(currentJobDef.stat),target:currentJobDef.target};toast('Job accepted: '+currentJobDef.title);}updateUI();saveGame();}
-function upgradeGear(kind){const lv=player.gear[kind];if(lv>=5){toast(kind+' MAX LEVEL par hai.');return;}const cost=upgradeCost(lv);if(player.xp<cost){toast('XP kam hain: upgrade ke liye '+cost+' XP chahiye.');return;}player.xp-=cost;player.gear[kind]++;updateUI();saveGame();toast(kind.toUpperCase()+' upgraded to Level '+player.gear[kind]+'! (-'+cost+' XP)');}
+function jobAction(){if(!currentJobDef)return;if(player.activeJob&&player.activeJob.id===currentJobDef.id){if(currentJobProgress()<player.activeJob.target)return;playGameSfx('reward');player.coins+=currentJobDef.rewardCoins;player.xp+=currentJobDef.rewardXp;player.completedJobs.push(currentJobDef.id);player.activeJob=null;toast('Job complete! +'+currentJobDef.rewardCoins+' Coins aur +'+currentJobDef.rewardXp+' XP');}else if(!player.activeJob){player.activeJob={id:currentJobDef.id,stat:currentJobDef.stat,start:statValue(currentJobDef.stat),target:currentJobDef.target};toast('Job accepted: '+currentJobDef.title);}updateUI();saveGame();}
+function upgradeGear(kind){const lv=player.gear[kind];if(lv>=5){toast(kind+' MAX LEVEL par hai.');return;}const cost=upgradeCost(lv);if(player.xp<cost){toast('XP kam hain: upgrade ke liye '+cost+' XP chahiye.');return;}player.xp-=cost;player.gear[kind]++;updateUI();saveGame();playGameSfx('upgrade');toast(kind.toUpperCase()+' upgraded to Level '+player.gear[kind]+'! (-'+cost+' XP)');}
 $('careerClose').addEventListener('click',closeCareer);$('jobAction').addEventListener('click',jobAction);$('upgradeSword').addEventListener('click',()=>upgradeGear('sword'));$('upgradeAxe').addEventListener('click',()=>upgradeGear('axe'));$('upgradePickaxe').addEventListener('click',()=>upgradeGear('pickaxe'));
 
 function toggleInventory(){inventoryOpen=!inventoryOpen;$('inventory').style.display=inventoryOpen?'block':'none';if(inventoryOpen&&mapOpen)toggleMap(false);if(inventoryOpen&&careerOpen)closeCareer();if(inventoryOpen&&document.pointerLockElement)document.exitPointerLock?.();}
@@ -1422,9 +1501,9 @@ function interact(){
  if(!gameStarted||inventoryOpen||mapOpen||careerOpen)return;
  if(player.inside){exitRoom();return;}
  const t=nearestThing();if(!t){toast('Qareeb koi interactable cheez nahi.');return;}
- if(t.kind==='gate'){t.obj.open=!t.obj.open;t.obj.anim=.001;toast(t.obj.label+(t.obj.open?' opening...':' closing...'));dirtySave=true;saveGame();return;}
+ if(t.kind==='gate'){playGameSfx('door');t.obj.open=!t.obj.open;t.obj.anim=.001;toast(t.obj.label+(t.obj.open?' opening...':' closing...'));dirtySave=true;saveGame();return;}
  if(t.kind==='lake'){toast('Lake mein swimming shuru! WASD se tair sakte ho.');return;}
- if(t.kind==='door'){if(!t.obj.open){t.obj.open=true;t.obj.opening=0;toast(t.obj.name+' ka darwaza khul raha hai...');return;}enterRoom(t.obj.room,t.obj.name,doorReturnPosition(t.obj));return;}
+ if(t.kind==='door'){playGameSfx('door');if(!t.obj.open){t.obj.open=true;t.obj.opening=0;toast(t.obj.name+' ka darwaza khul raha hai...');return;}enterRoom(t.obj.room,t.obj.name,doorReturnPosition(t.obj));return;}
  if(t.kind==='dungeon'){enterRoom('dungeon',t.obj.label,new THREE.Vector3(t.obj.x,0,t.obj.z+2),t.obj);return;}
  if(t.kind==='npc'){
   if(t.obj.role==='blacksmith'){openCareer(t.obj,true);return;}
@@ -1439,8 +1518,8 @@ function interact(){
   const r=t.obj;
   if(r.kind==='tree'&&player.tool!==2){toast('Tree kaatne ke liye Axe (2) equip karo.');return;}
   if(['rock','iron','gem'].includes(r.kind)&&player.tool!==3){toast('Mining ke liye Pickaxe (3) equip karo.');return;}
-  if(r.kind==='tree'){if(r.falling){toast('Tree gir raha hai, thora intezar karo.');return;}r.chopHits=(r.chopHits||0)+1;r.requiredHits=r.requiredHits|| (3+(Math.abs(Math.floor(r.x*13+r.z*7))%2));r.hitShake=.18;attackAnim=.42;const left=Math.max(0,r.requiredHits-r.chopHits);if(left>0){toast('Chop! '+left+' hits baqi');return;}r.falling=true;r.fallProgress=0;r.fallDir=(Math.random()<.5?-1:1);toast('Tree girne wala hai!');return;}
-  r.active=false;r.respawnAt=Date.now()+600000;r.mesh.visible=false;dirtySave=true;
+  if(r.kind==='tree'){if(r.falling){toast('Tree gir raha hai, thora intezar karo.');return;}r.chopHits=(r.chopHits||0)+1;r.requiredHits=r.requiredHits|| (3+(Math.abs(Math.floor(r.x*13+r.z*7))%2));r.hitShake=.18;attackAnim=.42;playGameSfx('chop');const left=Math.max(0,r.requiredHits-r.chopHits);if(left>0){toast('Chop! '+left+' hits baqi');return;}r.falling=true;r.fallProgress=0;r.fallDir=(Math.random()<.5?-1:1);toast('Tree girne wala hai!');return;}
+  r.active=false;r.respawnAt=Date.now()+600000;r.mesh.visible=false;dirtySave=true;playGameSfx(['rock','iron','gem'].includes(r.kind)?'mine':'pickup');
   if(r.kind==='rock'){const amount=3+(player.gear.pickaxe-1)*2;player.stone+=amount;player.stoneMined+=amount;toast('+'+amount+' Stone mined');}
   else if(r.kind==='iron'){const amount=2+(player.gear.pickaxe-1);player.iron=(player.iron||0)+amount;toast('+'+amount+' Iron Ore mined');}
   else if(r.kind==='gem'){const amount=1+(player.gear.pickaxe>=4?1:0);player.gems=(player.gems||0)+amount;toast('+'+amount+' Gem collected');}
@@ -1448,10 +1527,10 @@ function interact(){
   player.xp+=5;updateUI();saveGame();return;
  }
 }
-function damagePlayer(amount){if(player.invulnerable>0||(player.inside&&currentRoom!=='dungeon'))return;player.health-=amount;player.invulnerable=1.0;toast('Monster ne hit kiya! -'+amount+' HP');if(player.health<=0){player.health=100;if(player.inside&&currentRoom==='dungeon'){const safe=player.returnPos?player.returnPos.clone():new THREE.Vector3(0,0,36);interiorGroup.visible=false;player.inside=false;for(const m of monsters){if(m.inDungeon)m.group.visible=false;}player.pos.copy(safe);player.returnPos=null;currentRoom='';currentDungeon=null;playerVelocity.set(0,0,0);toast('Dungeon se retreat karna para. Town ke bahar respawn hue.');}else{player.pos.set(0,0,36);toast('Town mein respawn hue.');}player.yaw=0;player.wood=Math.max(0,player.wood-2);player.stone=Math.max(0,player.stone-2);}updateUI();dirtySave=true;saveGame();}
+function damagePlayer(amount){if(player.invulnerable>0||(player.inside&&currentRoom!=='dungeon'))return;playGameSfx('damage');player.health-=amount;player.invulnerable=1.0;toast('Monster ne hit kiya! -'+amount+' HP');if(player.health<=0){player.health=100;if(player.inside&&currentRoom==='dungeon'){const safe=player.returnPos?player.returnPos.clone():new THREE.Vector3(0,0,36);interiorGroup.visible=false;player.inside=false;for(const m of monsters){if(m.inDungeon)m.group.visible=false;}player.pos.copy(safe);player.returnPos=null;currentRoom='';currentDungeon=null;playerVelocity.set(0,0,0);toast('Dungeon se retreat karna para. Town ke bahar respawn hue.');}else{player.pos.set(0,0,36);toast('Town mein respawn hue.');}player.yaw=0;player.wood=Math.max(0,player.wood-2);player.stone=Math.max(0,player.stone-2);}updateUI();dirtySave=true;saveGame();}
 function attack(){if(!gameStarted||inventoryOpen||mapOpen||careerOpen||paused||(player.inside&&currentRoom!=='dungeon')||!player.attackReady)return;player.attackReady=false;setTimeout(()=>player.attackReady=true,420);const forward=new THREE.Vector3(-Math.sin(playerRig.rotation.y),0,-Math.cos(playerRig.rotation.y));let hit=null,bd=5.4;
  for(const m of monsters){if(m.dead||m.sleeping)continue;if(player.inside){if(!m.inDungeon||m.dungeonId!==currentDungeon?.id)continue;}else if(m.inDungeon)continue;const to=new THREE.Vector3(m.group.position.x-player.pos.x,0,m.group.position.z-player.pos.z);const d=to.length();if(d<bd&&d>0&&forward.dot(to.normalize())>.05){bd=d;hit=m;}}
- attackAnim=.42;if(hit){const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;hit.respawnAt=Date.now()+600000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.group.visible=false;player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');updateUI();dirtySave=true;saveGame();}}
+ attackAnim=.42;playGameSfx('attack');if(hit){playGameSfx('hit');const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;hit.respawnAt=Date.now()+600000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.group.visible=false;player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;playGameSfx('defeat');if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');updateUI();dirtySave=true;saveGame();}}
  else toast(player.tool===1?'Sword swing! Koi monster range mein nahi.':'Tool swing!');}
 function drinkPotion(){if(player.potions<=0){toast('Health potion khatam.');return;}if(player.health>=100){toast('Health already full hai.');return;}player.potions--;player.health=Math.min(100,player.health+40);toast('+40 Health');updateUI();dirtySave=true;saveGame();}
 
@@ -1488,7 +1567,9 @@ function updatePlayer(dt){
  if(keys.KeyW||keys.ArrowUp)input.add(forward);if(keys.KeyS||keys.ArrowDown)input.sub(forward);if(keys.KeyD||keys.ArrowRight)input.add(right);if(keys.KeyA||keys.ArrowLeft)input.sub(right);
  const walking=input.lengthSq()>0;if(walking)input.normalize();
  const swim=inLake(player.pos.x,player.pos.z)&&!player.inside;const sprint=!!(keys.ShiftLeft||keys.ShiftRight);const speed=swim?(sprint?5.6:3.4):(sprint?SPRINT_SPEED:MOVE_SPEED);
+ if(sprint&&walking&&!wasSprinting)playGameSfx('dash');wasSprinting=sprint&&walking;
  const targetVelocity=input.multiplyScalar(speed);const response=walking?(sprint?22:14):18;playerVelocity.lerp(targetVelocity,1-Math.exp(-dt*response));
+ if(walking){footstepClock+=dt;const stepRate=sprint?.30:.48;if(footstepClock>=stepRate){playGameSfx('footstep');footstepClock=0;}}else footstepClock=0;
  if(playerVelocity.lengthSq()>.015){const nx=player.pos.x+playerVelocity.x*dt,nz=player.pos.z+playerVelocity.z*dt;if(!wallCollision(nx,player.pos.z))player.pos.x=nx;else playerVelocity.x=0;if(!wallCollision(player.pos.x,nz))player.pos.z=nz;else playerVelocity.z=0;facingYaw=Math.atan2(-playerVelocity.x,-playerVelocity.z);}
  if(player.inside){player.pos.x=THREE.MathUtils.clamp(player.pos.x,500-roomWidth/2+1,500+roomWidth/2-1);player.pos.z=THREE.MathUtils.clamp(player.pos.z,500-roomDepth/2+1,500+roomDepth/2-1);}
  if(jumpHeight>0||jumpVelocity>0){jumpVelocity-=18*dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);if(jumpHeight===0)jumpVelocity=0;}
@@ -1546,7 +1627,7 @@ function updateResourceRespawns(){
 function updateTreeChops(dt){
  for(const node of resourceNodes){if(node.kind!=='tree')continue;
   if(node.falling){node.fallProgress=Math.min(1,node.fallProgress+dt*1.15);const t=node.fallProgress,ease=t*t*(3-2*t);node.mesh.rotation.z=node.fallDir*ease*1.48;node.mesh.rotation.x=Math.sin(ease*Math.PI)*.08;
-   if(t>=1){node.falling=false;node.active=false;node.respawnAt=Date.now()+600000;node.mesh.visible=false;node.mesh.rotation.set(0,0,0);const amount=3+(player.gear.axe-1)*2;player.wood+=amount;player.woodGathered+=amount;player.xp+=5;dirtySave=true;updateUI();saveGame();toast('Tree gir gaya! +'+amount+' Wood');}
+   if(t>=1){node.falling=false;node.active=false;playGameSfx('mine');node.respawnAt=Date.now()+600000;node.mesh.visible=false;node.mesh.rotation.set(0,0,0);const amount=3+(player.gear.axe-1)*2;player.wood+=amount;player.woodGathered+=amount;player.xp+=5;dirtySave=true;updateUI();saveGame();toast('Tree gir gaya! +'+amount+' Wood');}
   }else if(node.hitShake>0){node.hitShake=Math.max(0,node.hitShake-dt);const amp=node.hitShake*1.8;node.mesh.rotation.z=Math.sin(clock.elapsedTime*45)*amp;node.mesh.rotation.x=Math.cos(clock.elapsedTime*39)*amp*.45;if(node.hitShake===0)node.mesh.rotation.set(0,0,0);}
  }
 }
@@ -1569,7 +1650,7 @@ function updatePrompt(){if(!gameStarted||inventoryOpen||careerOpen){$('prompt').
  $('prompt').textContent=msg;$('prompt').style.display=msg?'block':'none';}
 
 // ---------- Events ----------
-function beginGame(){if(saveData)restoreGame();gameStarted=true;$('intro').style.display='none';$('hud').style.display='block';playerRig.position.set(player.pos.x,0,player.pos.z);camera.position.set(player.pos.x,3.8,player.pos.z+5.35);camera.lookAt(player.pos.x,1.52,player.pos.z);renderer.domElement.requestPointerLock?.();toast(saveData?'Saved world loaded.':'Welcome to Frontier Town!');updateUI();dirtySave=true;saveGame();}
+function beginGame(){initGameAudio();if(saveData)restoreGame();gameStarted=true;$('intro').style.display='none';$('hud').style.display='block';playerRig.position.set(player.pos.x,0,player.pos.z);camera.position.set(player.pos.x,3.8,player.pos.z+5.35);camera.lookAt(player.pos.x,1.52,player.pos.z);renderer.domElement.requestPointerLock?.();toast(saveData?'Saved world loaded.':'Welcome to Frontier Town!');updateUI();dirtySave=true;saveGame();}
 $('careerPanel').style.display='none';$('start').textContent=saveData?'CONTINUE YOUR WORLD':'ENTER THE FRONTIER';
 $('saveNote').textContent=saveData?'Saved game found — tumhari inventory aur progress wapas load hogi.':'Auto-save on — tumhari inventory aur progress automatically save hogi.';
 $('start').addEventListener('click',beginGame);
@@ -1577,7 +1658,7 @@ $('newWorld').addEventListener('click',()=>{if(confirm('New World shuru karna ha
 document.addEventListener('pointerlockchange',()=>{paused=false;});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!inventoryOpen){player.yaw+=e.movementX*.0024;player.pitch-=e.movementY*.0020;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.42,1.36);}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;
- if(e.code==='KeyE')interact();if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
+ if(e.code==='KeyE')interact();if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;playGameSfx('jump');}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
 });document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(gameStarted&&!inventoryOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
