@@ -1070,9 +1070,96 @@ for(const [g,s] of [[armL,-1],[armR,1]]){box(g,.2,.48,.22,jacketMat,0,-.22,0);sp
 // Visible equipment is attached to the right hand and changes with the hotbar.
 const heldItem=new THREE.Group();heldItem.position.set(.02,-.53,-.06);armR.add(heldItem);
 const heldModels={};
-function buildHeldSword(){const g=new THREE.Group();box(g,.13,.72,.09,mat('swordBlade',0xdce8ee,.28,{metalness:.7}),.08,.48,-.02);cone(g,.095,.26,4,mat('swordTip',0xeaf3f7,.25,{metalness:.75}),.08,.97,-.02);box(g,.52,.12,.14,goldMat,.08,.12,-.02);cylinder(g,.075,.085,.38,7,woodMat,.08,-.12,-.02);sphere(g,.1,7,goldMat,.08,-.34,-.02);return g;}
-function buildHeldAxe(){const g=new THREE.Group();cylinder(g,.065,.09,1.08,7,woodMat,0,.28,0);box(g,.72,.48,.18,mat('axeHead',0x9eabb2,.32,{metalness:.55}),.32,.78,0);cone(g,.24,.48,4,mat('axeEdge',0xd1dce0,.25,{metalness:.7}),.72,.78,0).rotation.z=-Math.PI/2;box(g,.17,.58,.25,darkStone,.05,.78,0);return g;}
-function buildHeldPickaxe(){const g=new THREE.Group();cylinder(g,.075,.09,1.16,7,woodMat,0,.25,0);box(g,1.0,.16,.2,mat('pickHead',0x8c9da5,.27,{metalness:.72}),0,.78,0);cone(g,.16,.46,4,mat('pickTip',0xc4d0d4,.24,{metalness:.75}),-.48,.78,0).rotation.z=Math.PI/2;cone(g,.16,.46,4,mat('pickTip2',0xc4d0d4,.24,{metalness:.75}),.48,.78,0).rotation.z=-Math.PI/2;return g;}
+function makeToolPlate(parent,name,points,depth,material,x=0,y=0,z=0,bevel=.012){
+ const shape=new THREE.Shape();
+ shape.moveTo(points[0][0],points[0][1]);
+ for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);
+ shape.closePath();
+ const geometry=new THREE.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:true,bevelSegments:2,bevelSize:bevel,bevelThickness:bevel,curveSegments:3});
+ geometry.translate(0,0,-depth/2);
+ const mesh=new THREE.Mesh(geometry,material);
+ mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
+ return mesh;
+}
+const toolSteel=mat('heroToolSteel',0x9bd9e8,.24,{metalness:.72});
+const toolBrightSteel=mat('heroToolBrightSteel',0xe5f5f8,.2,{metalness:.82});
+const toolDarkSteel=mat('heroToolDarkSteel',0x345c72,.28,{metalness:.64});
+const toolGold=mat('heroToolGold',0xe8b84f,.25,{metalness:.68});
+const toolLeather=mat('heroToolLeather',0x55352b,.92);
+const toolLeatherLight=mat('heroToolLeatherLight',0x9a6140,.82);
+const toolGlow=mat('heroToolGlow',0x52d9f4,.2,{metalness:.24,emissive:0x087eaa,emissiveIntensity:.55});
+const toolGem=mat('heroToolGem',0x38c9ee,.16,{metalness:.35,emissive:0x075d8b,emissiveIntensity:.42});
+function addGripWrap(g,y,count=3){
+ for(let i=0;i<count;i++){
+  const yy=y+i*.09;
+  const band=cylinder(g,.079,.079,.035,8,i%2?toolLeatherLight:toolLeather,0,yy,0);
+  band.rotation.z=(i%2?-.12:.12);
+ }
+}
+function buildHeldSword(){
+ const g=new THREE.Group();
+ // Long, tapered fantasy blade with a luminous fuller.
+ makeToolPlate(g,'sword-blade',[[-.12,.24],[-.145,.52],[-.105,.89],[0,1.22],[.105,.89],[.145,.52],[.12,.24]],.09,toolSteel,.035,0,-.025,.018);
+ makeToolPlate(g,'sword-edge-left',[[-.12,.29],[-.145,.53],[-.105,.89],[0,1.22],[-.035,.88],[-.065,.48]],.018,toolBrightSteel,.035,0,-.083,.004);
+ makeToolPlate(g,'sword-edge-right',[[.12,.29],[.145,.53],[.105,.89],[0,1.22],[.035,.88],[.065,.48]],.018,toolBrightSteel,.035,0,-.083,.004);
+ box(g,.035,.48,.018,toolGlow,.035,.68,-.09);
+ // Swept golden guard, blue jewel and a wrapped grip.
+ makeToolPlate(g,'sword-guard',[[-.38,.17],[-.31,.32],[-.15,.25],[.035,.23],[.22,.27],[.34,.36],[.4,.2],[.24,.09],[-.12,.08]],.15,toolGold,.035,0,-.015,.018);
+ sphere(g,.09,10,toolGem,.035,.235,-.115,.9,1.05,.55);
+ cylinder(g,.082,.09,.39,8,toolLeather,0,-.105,0);
+ addGripWrap(g,-.25,3);
+ cylinder(g,.105,.105,.055,8,toolGold,0,-.315,0);
+ sphere(g,.105,10,toolGold,0,-.37,0,1,.82,1);
+ sphere(g,.052,10,toolGem,0,-.37,-.085,.9,.9,.5);
+ return g;
+}
+function buildHeldAxe(){
+ const g=new THREE.Group();
+ // Thick timber haft, leather hand-grip and gold ferrules.
+ cylinder(g,.078,.095,1.18,9,woodMat,0,.23,0);
+ cylinder(g,.085,.085,.43,9,toolLeather,0,-.08,-.005);
+ addGripWrap(g,-.27,4);
+ cylinder(g,.115,.105,.09,9,toolGold,0,.84,0);
+ cylinder(g,.095,.095,.055,9,toolGold,0,-.36,0);
+ // Broad, crescent-like head: one strong readable silhouette.
+ makeToolPlate(g,'axe-main-head',[
+  [-.74,1.02],[-.65,1.16],[-.49,1.1],[-.35,.96],[-.17,.83],[.02,.73],
+  [.2,.76],[.32,.91],[.24,1.11],[.05,1.15],[-.15,1.04],[-.34,.96],
+  [-.49,1.02],[-.61,1.07]
+ ],.18,toolSteel,.17,0,-.015,.025);
+ // Bright sharpened outer edge and darker forged socket.
+ makeToolPlate(g,'axe-cutting-edge',[
+  [-.74,1.02],[-.65,1.16],[-.49,1.1],[-.35,.96],[-.44,.99],[-.57,1.08]
+ ],.025,toolBrightSteel,.17,0,-.12,.006);
+ box(g,.25,.36,.28,toolDarkSteel,.12,.91,0);
+ box(g,.31,.075,.31,toolGold,.12,.72,0);
+ sphere(g,.105,10,toolGem,.13,.94,-.17,1,1,.5);
+ box(g,.035,.24,.018,toolGlow,-.43,.98,-.115);
+ return g;
+}
+function buildHeldPickaxe(){
+ const g=new THREE.Group();
+ // Reinforced wooden handle with a padded grip.
+ cylinder(g,.076,.092,1.22,9,woodMat,0,.23,0);
+ cylinder(g,.088,.088,.42,9,toolLeather,0,-.08,-.005);
+ addGripWrap(g,-.27,4);
+ cylinder(g,.11,.105,.08,9,toolGold,0,.84,0);
+ cylinder(g,.095,.095,.055,9,toolGold,0,-.37,0);
+ // Two swept mining points joined by a chunky forged centre.
+ makeToolPlate(g,'pickaxe-crosshead',[
+  [-.82,.88],[-.66,1.05],[-.52,.99],[-.35,.85],[-.16,.78],[0,.76],
+  [.16,.78],[.35,.85],[.52,.99],[.66,1.05],[.82,.88],
+  [.68,.91],[.49,.83],[.29,.73],[0,.68],[-.29,.73],[-.49,.83],[-.68,.91]
+ ],.18,toolSteel,0,0,-.015,.022);
+ // Polished ends and a golden centre socket.
+ makeToolPlate(g,'pickaxe-left-tip',[[-.82,.88],[-.66,1.05],[-.52,.99],[-.65,.96]],.025,toolBrightSteel,0,0,-.12,.006);
+ makeToolPlate(g,'pickaxe-right-tip',[[.82,.88],[.66,1.05],[.52,.99],[.65,.96]],.025,toolBrightSteel,0,0,-.12,.006);
+ box(g,.3,.3,.29,toolDarkSteel,0,.84,0);
+ box(g,.36,.075,.32,toolGold,0,.69,0);
+ sphere(g,.115,10,toolGem,0,.86,-.17,1,1,.5);
+ box(g,.034,.22,.018,toolGlow,0,.84,-.18);
+ return g;
+}
 heldModels[1]=buildHeldSword();heldModels[2]=buildHeldAxe();heldModels[3]=buildHeldPickaxe();
 for(const model of Object.values(heldModels)){heldItem.add(model);markShadows(model,true);}
 function updateHeldTool(){for(const [key,model] of Object.entries(heldModels))model.visible=Number(key)===player.tool;}
