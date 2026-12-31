@@ -168,6 +168,11 @@
 <div id="notice">Prototype 16 · Direct ice, desert and forest gate routes · 10-minute respawns</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/RenderPass.js';
+import { SSAOPass } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/SSAOPass.js';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/postprocessing/OutputPass.js';
 
 // ---------- Core setup ----------
 const scene = new THREE.Scene();
@@ -194,7 +199,23 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = true;
 renderer.info.autoReset = true;
+renderer.physicallyCorrectLights = true;
 document.body.appendChild(renderer.domElement);
+
+// Cinematic post-processing: soft contact shading, restrained bloom and final color output.
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const ssaoPass = new SSAOPass(scene,camera,innerWidth,innerHeight);
+ssaoPass.kernelRadius = 7;
+ssaoPass.minDistance = 0.004;
+ssaoPass.maxDistance = 0.13;
+composer.addPass(ssaoPass);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.38,0.62,0.84);
+bloomPass.threshold = 0.86;
+bloomPass.strength = 0.38;
+bloomPass.radius = 0.62;
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
 
 scene.add(new THREE.HemisphereLight(0xf0fbff,0x536b43,2.65));
 const sun = new THREE.DirectionalLight(0xfff1d7,3.15); sun.position.set(-85,145,95); sun.castShadow=true;
@@ -1662,7 +1683,7 @@ document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp',
 renderer.domElement.addEventListener('click',()=>{if(gameStarted&&!inventoryOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('beforeunload',saveGame);
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));composer.setSize(innerWidth,innerHeight);});
 
 // A small visual hint for the entrance and dungeon paths.
 for(const p of [[-68,-28],[72,20],[-18,78]])groundPatch(p[0],p[1]+7,4,12,pathMat,.15);
@@ -1677,7 +1698,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   saveClock+=dt;if(saveClock>4){saveClock=0;saveGame();}
   if(!player.inside&&player.pos.x>30&&player.pos.x<58&&player.pos.z>-65&&player.pos.z<-18)setLocation('Waterfall Ravine');else if(!player.inside&&insideTown(player.pos.x,player.pos.z))setLocation('Frontier Town');else if(player.inside)setLocation(currentRoom==='dungeon'?'Dungeon Interior':(currentRoom==='hall'?'Town Hall Interior':'House Interior'));else{const zone=biomeAt(player.pos.x,player.pos.z);setLocation(zone?zone.name:'Frontier Wilderness');}
  }
- renderer.render(scene,camera);
+ composer.render();
 }
 updateUI();drawLocalRadar(miniMap);playerRig.position.set(player.pos.x,0,player.pos.z);camera.position.set(player.pos.x,3.8,player.pos.z+5.35);camera.lookAt(player.pos.x,1.52,player.pos.z);animate();
 </script>
