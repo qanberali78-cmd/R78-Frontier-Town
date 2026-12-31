@@ -682,9 +682,7 @@ groundPatch(-48,-25,4.5,25,pathMat,-.65);groundPatch(48,-25,4.5,25,pathMat,.65);
 function buildWindmill(x,z){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);cylinder(g,3.1,4.0,9,8,mat('windmillStone',0xb8ad91),0,4.5,0);cylinder(g,3.2,3.2,.55,8,darkStone,0,8.8,0);cone(g,4.3,4.8,8,mat('windmillRoof',0x714a3b),0,11.2,0);for(const side of [-1,1]){box(g,.4,1.25,.25,woodMat,side*1.15,4.2,-3.7);box(g,.35,1.25,.25,woodMat,side*1.15,4.2,3.7);}const hub=new THREE.Group();hub.position.set(0,8.6,-3.7);g.add(hub);sphere(hub,.46,8,goldMat,0,0,0);for(let i=0;i<4;i++){const blade=new THREE.Group();blade.rotation.z=i*Math.PI/2;hub.add(blade);box(blade,.48,4.3,.22,plankMat,0,2.35,0,{cast:true});box(blade,1.12,1.15,.16,mat('millSail',0xe8dfc8),0,3.4,.02,{cast:true});box(blade,.13,4.0,.28,woodMat,0,2.25,.1);}const plaque=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.72),new THREE.MeshBasicMaterial({map:makeLabelTexture('OLD TOWN WINDMILL','#ffe7ad')}));plaque.position.set(0,2.25,-4.15);g.add(plaque);solidCircles.push({x,z,r:4.2,label:'windmill'});markShadows(g,true);return {group:g,hub};}
 const windmill=buildWindmill(-54,43);
 
-// Narrow cobblestone spurs branch from the main streets toward individual homes.
-for(const d of doors){if(d.type==='hall')continue;const dx=d.x, dz=d.z;const len=Math.hypot(dx,dz)||1;const midX=dx*.78,midZ=dz*.78;groundPatch(midX,midZ,4.2,Math.max(8,len*.48),pathMat,Math.atan2(dx,-dz));}
-groundPatch(-21,-30,5,28,pathMat,.55);groundPatch(22,23,5,28,pathMat,.72);groundPatch(-29,-34,5,22,pathMat,-.7);
+// Removed overlapping decorative path overlays around the Town Hall approach; the main cobblestone road remains continuous.
 
 // Friendly residents: each NPC gets a distinct outfit palette, silhouette and personal details.
 function makeVillager(name,x,z,coat,hair){
