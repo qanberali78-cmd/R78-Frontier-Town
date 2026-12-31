@@ -242,9 +242,9 @@ function initGameAudio(){
  if(!AudioCtor){audioEnabled=false;updateAudioButton();return;}
  if(!gameAudioContext){
   gameAudioContext=new AudioCtor();
-  audioMaster=gameAudioContext.createGain();audioMaster.gain.value=.78;audioMaster.connect(gameAudioContext.destination);
-  audioMusic=gameAudioContext.createGain();audioMusic.gain.value=.34;audioMusic.connect(audioMaster);
-  audioSfx=gameAudioContext.createGain();audioSfx.gain.value=.78;audioSfx.connect(audioMaster);
+  audioMaster=gameAudioContext.createGain();audioMaster.gain.value=.95;audioMaster.connect(gameAudioContext.destination);
+  audioMusic=gameAudioContext.createGain();audioMusic.gain.value=.42;audioMusic.connect(audioMaster);
+  audioSfx=gameAudioContext.createGain();audioSfx.gain.value=.90;audioSfx.connect(audioMaster);
  }
  if(gameAudioContext.state==='suspended')gameAudioContext.resume().catch(()=>{});
  startAdventureMusic();updateAudioButton();
@@ -256,7 +256,7 @@ function updateAudioButton(){
 }
 function toggleGameAudio(){
  audioEnabled=!audioEnabled;
- if(audioEnabled){initGameAudio();if(audioMaster)audioMaster.gain.setTargetAtTime(.78,gameAudioContext.currentTime,.04);gameTone(620,.12,'sine',.10,audioSfx,880);}
+ if(audioEnabled){initGameAudio();if(audioMaster)audioMaster.gain.setTargetAtTime(.95,gameAudioContext.currentTime,.04);gameTone(620,.12,'sine',.10,audioSfx,880);}
  else if(audioMaster&&gameAudioContext){audioMaster.gain.setTargetAtTime(.0001,gameAudioContext.currentTime,.035);}
  updateAudioButton();
 }
