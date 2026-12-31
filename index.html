@@ -75,6 +75,23 @@
 #mapWrap{width:156px;padding:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
 #mapHead{display:none!important}
 @media(max-width:700px){#mapWrap{width:116px;padding:0}#miniMap{width:116px;height:116px}}
+
+/* HUD reposition: controls bottom-left, three gear slots along bottom centre. */
+#controlGuide{
+  left:12px!important;bottom:12px!important;transform:none!important;
+  width:max-content;max-width:calc(50vw - 18px);
+  display:grid;grid-template-columns:repeat(2,max-content);
+  justify-content:start;align-items:center;gap:6px 9px;
+  padding:7px 8px;
+}
+#bottom{left:50%;bottom:10px!important;transform:translateX(-50%)!important}
+@media(max-width:700px){
+  #controlGuide{left:7px!important;bottom:7px!important;max-width:calc(56vw - 12px);gap:5px 7px;padding:6px}
+  #controlGuide .controlTip{gap:3px;font-size:8px}
+  #controlGuide kbd{min-width:18px;min-height:18px;padding:2px 3px;font-size:8px}
+  #bottom{bottom:8px!important}
+}
+
 </style>
 </head>
 <body>
@@ -240,21 +257,21 @@ const wallPts=[];const n=32;
 for(let i=0;i<n;i++){
   const a=i/n*Math.PI*2;
   const cardinal=i%8===0;
-  const r=cardinal?77:(77+Math.sin(i*2.17)*4.4+Math.cos(i*1.31)*2.4);
+  const r=cardinal?83:(83+Math.sin(i*2.17)*4.4+Math.cos(i*1.31)*2.4);
   wallPts.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r));
 }
 function isGateGap(mid){
-  return (mid.z < -67 && Math.abs(mid.x)<11.5) || (mid.z > 67 && Math.abs(mid.x)<11.5) ||
-         (mid.x > 67 && Math.abs(mid.z)<11.5);
+  return (mid.z < -73 && Math.abs(mid.x)<11.5) || (mid.z > 73 && Math.abs(mid.x)<11.5) ||
+         (mid.x > 73 && Math.abs(mid.z)<11.5);
 }
 for(let i=0;i<n;i++){
   const a=wallPts[i], b=wallPts[(i+1)%n], mid=new THREE.Vector3().addVectors(a,b).multiplyScalar(.5);
   if(isGateGap(mid)) continue;
   const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz);
-  box(world,1.9,5.2,len+1.1,stoneMat,mid.x,2.6,mid.z,{ry:yaw});
-  box(world,2.02,.42,len+1.2,darkStone,mid.x,5.22,mid.z,{ry:yaw});
+  box(world,1.9,6.4,len+1.1,stoneMat,mid.x,3.2,mid.z,{ry:yaw});
+  box(world,2.02,.42,len+1.2,darkStone,mid.x,6.42,mid.z,{ry:yaw});
   const count=Math.max(2,Math.floor(len/3.6));
-  for(let k=0;k<count;k++){const t=(k+.5)/count,px=THREE.MathUtils.lerp(a.x,b.x,t),pz=THREE.MathUtils.lerp(a.z,b.z,t);box(world,2.15,1.0,1.55,stoneMat,px,5.82,pz,{ry:yaw});}
+  for(let k=0;k<count;k++){const t=(k+.5)/count,px=THREE.MathUtils.lerp(a.x,b.x,t),pz=THREE.MathUtils.lerp(a.z,b.z,t);box(world,2.15,1.0,1.55,stoneMat,px,7.02,pz,{ry:yaw});}
   colliders.push({a:a.clone(),b:b.clone(),half:1.5});
 }
 function buildGate(x,z,rotation,label){
@@ -319,16 +336,16 @@ function buildGate(x,z,rotation,label){
   markShadows(g,true);
   const gate={group:g,x,z,rotation,label,leafPivots,open:false,anim:0};gateObjects.push(gate);return gate;
 }
-buildGate(0,-77,0,'NORTH · ICE');
-buildGate(77,0,Math.PI/2,'EAST · DESERT');
-buildGate(0,77,0,'SOUTH · FOREST');
+buildGate(0,-83,0,'NORTH · ICE');
+buildGate(83,0,Math.PI/2,'EAST · DESERT');
+buildGate(0,83,0,'SOUTH · FOREST');
 // Three cobbled roads connect the biome gates with the Town Hall and central market.
 const cobbleMat=mat('medievalCobble',0xb5a07b);
-groundPatch(0,-40,13,74,cobbleMat);groundPatch(0,40,13,74,cobbleMat);
-groundPatch(40,0,13,74,pathMat,Math.PI/2);
+groundPatch(0,-44,13,82,cobbleMat);groundPatch(0,44,13,82,cobbleMat);
+groundPatch(44,0,13,82,pathMat,Math.PI/2);
 groundPatch(0,0,39,31,pathMat);
 // Small paved aprons outside each entrance.
-for(const p of [[0,-87],[0,87],[87,0]])groundPatch(p[0],p[1],20,24,pathMat,p[0]===0?0:Math.PI/2);
+for(const p of [[0,-93],[0,93],[93,0]])groundPatch(p[0],p[1],20,24,pathMat,p[0]===0?0:Math.PI/2);
 // Plaza, small paths and decorative lamps.
 groundPatch(0,0,38,32,pathMat);groundPatch(-25,-3,7,48,pathMat,Math.PI/2);groundPatch(25,3,7,48,pathMat,Math.PI/2);groundPatch(0,-25,8,42,pathMat);groundPatch(0,25,8,42,pathMat);
 function lamp(x,z){cylinder(world,.13,.18,3,7,darkStone,x,1.5,z);sphere(world,.42,7,mat('lampGlow',0xffd27b,.4,{emissive:0x9d5a12,emissiveIntensity:.5}),x,3.2,z);}
@@ -528,12 +545,12 @@ function makeRockNode(x,z,scale=1,idOverride=null){const g=new THREE.Group();g.p
 // Preserve Prototype 02 resource IDs while moving old harvest nodes beyond the expanded wall.
 function relocateOutside(x,z,targetRadius){const len=Math.hypot(x,z)||1;return [x/len*targetRadius,z/len*targetRadius];}
 const legacyTreeSpots=[[-54,-24],[-62,-5],[-51,27],[-44,53],[-20,61],[12,58],[35,49],[57,32],[63,5],[48,-34],[21,-58],[-18,-57],[-48,-44],[-72,18],[70,-18],[-2,75],[39,68],[-66,-34]];
-for(let i=0;i<legacyTreeSpots.length;i++){const [x,z]=legacyTreeSpots[i],id='tree:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,88+(i%5)*5);makeTree(p[0],p[1],.92+(i%4)*.1,false,id);}
+for(let i=0;i<legacyTreeSpots.length;i++){const [x,z]=legacyTreeSpots[i],id='tree:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,96+(i%5)*5);makeTree(p[0],p[1],.92+(i%4)*.1,false,id);}
 // Retain the old circular-ring harvest IDs, relocating their visible trunks into the outer woodland.
 for(let i=0;i<20;i++){const a=i*2.399,r=77+(i%4)*5,x=Math.cos(a)*r,z=Math.sin(a)*r,id='tree:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,105+(i%6)*5);makeTree(p[0],p[1],.88+(i%3)*.12,false,id);}
 // Dense but spaced woodland belts, with varied canopy sizes and silhouettes.
 for(let i=0;i<34;i++){
-  const a=i*2.399963, r=84+(i%9)*7 + Math.sin(i*1.7)*3;
+  const a=i*2.399963, r=96+(i%9)*7 + Math.sin(i*1.7)*3;
   const x=Math.cos(a)*r,z=Math.sin(a)*r;
   makeTree(x,z,.78+(i%5)*.13,false);
 }
@@ -544,10 +561,10 @@ for(let grove=0;grove<7;grove++){
 }
 // Legacy rocks keep their IDs so saved mining progress remains intact.
 const oldRockSpots=[[-55,-36],[-63,7],[34,53],[48,-18],[18,65],[-46,-54],[69,36],[-72,42],[56,-55],[-13,78]];
-for(let i=0;i<oldRockSpots.length;i++){const [x,z]=oldRockSpots[i],id='rock:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,91+(i%4)*6);makeRockNode(p[0],p[1],.95+(i%3)*.1,id);}
-for(let i=0;i<20;i++){const a=i*2.399,r=88+(i%7)*9;makeRockNode(Math.cos(a)*r,Math.sin(a)*r,.72+(i%4)*.12);}
+for(let i=0;i<oldRockSpots.length;i++){const [x,z]=oldRockSpots[i],id='rock:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,99+(i%4)*6);makeRockNode(p[0],p[1],.95+(i%3)*.1,id);}
+for(let i=0;i<20;i++){const a=i*2.399,r=96+(i%7)*9;makeRockNode(Math.cos(a)*r,Math.sin(a)*r,.72+(i%4)*.12);}
 function makeHerbNode(x,z,id){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);for(let i=0;i<5;i++){const a=i*1.256;const stem=cylinder(g,.025,.04,.48,5,leafMat,Math.cos(a)*.18,.24,Math.sin(a)*.18);stem.rotation.z=Math.cos(a)*.22;const petal=sphere(g,.13,7,i%2?mat('herbFlowerA',0xc18cf0):mat('herbFlowerB',0xf2d477),Math.cos(a)*.18,.53,Math.sin(a)*.18,.9,.7,.9);}sphere(g,.1,7,goldMat,0,.55,0);const respawnAt=savedResourceRespawns.get(id)||(savedHarvested.has(id)?Date.now()+600000:0);const active=!savedHarvested.has(id)||respawnAt<=Date.now();g.visible=active;resourceNodes.push({id,kind:'herb',mesh:g,x,z,active,respawnAt:active?0:respawnAt,radius:.55});}
-for(let i=0;i<24;i++){const a=i*2.399,r=82+(i%6)*9;makeHerbNode(Math.cos(a)*r,Math.sin(a)*r,'herb:'+i);}
+for(let i=0;i<24;i++){const a=i*2.399,r=94+(i%6)*9;makeHerbNode(Math.cos(a)*r,Math.sin(a)*r,'herb:'+i);}
 function makeCrystalCluster(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);const cm=mat('wildCrystal'+Math.round(x),0x65cddd,.28,{metalness:.25,emissive:0x176f89,emissiveIntensity:.24});for(let i=0;i<5;i++){const c=cone(g,.45*scale+(i%2)*.18,1.5*scale+(i%3)*.65,6,cm,(i-2)*.42,.8*scale,Math.sin(i*1.4)*.35);c.rotation.z=(i-2)*.09;}sphere(g,.2*scale,7,cm,0,.25,0);}
 for(const q of [[-126,-52],[127,53],[-49,134],[61,-141],[-91,88],[96,-92]])makeCrystalCluster(q[0],q[1],.8+Math.abs(q[0]%3)*.1);
 // Fern-like tufts and flowering patches provide a richer forest floor.
@@ -556,7 +573,7 @@ for(let i=0;i<125;i++){
   const f=cone(world,.12+(i%3)*.035,.42+(i%4)*.12,5,i%5?leafLight:goldMat,x,.2,z);f.rotation.z=(i%7)*.1;f.rotation.x=.12;
 }
 // Rounded shrubs add texture between taller trees.
-for(let i=0;i<28;i++){const a=i*2.399,r=80+(i%11)*6,x=Math.cos(a)*r,z=Math.sin(a)*r;sphere(world,1,7,i%3?leafMat:leafLight,x,.65,z,1.25+(i%3)*.25,.85,1.15+(i%4)*.18);}
+for(let i=0;i<28;i++){const a=i*2.399,r=90+(i%11)*6,x=Math.cos(a)*r,z=Math.sin(a)*r;sphere(world,1,7,i%3?leafMat:leafLight,x,.65,z,1.25+(i%3)*.25,.85,1.15+(i%4)*.18);}
 
 // Instanced grass, clover and wildflowers fill open ground without hundreds of draw calls.
 function addGroundDetails(){
