@@ -481,7 +481,7 @@ buildGate(0,-83,0,'NORTH · ICE');
 buildGate(83,0,Math.PI/2,'EAST · DESERT');
 buildGate(0,83,0,'SOUTH · FOREST');
 // Three cobbled roads connect the biome gates with the Town Hall and central market.
-const cobbleMat=mat('medievalCobble',0xb5a07b);
+const cobbleMat=mat('medievalCobble',0xb5a07b);cobbleMat.map=makeGroundTexture('cobble',3,3,37);cobbleMat.needsUpdate=true;
 groundPatch(0,-44,13,82,cobbleMat);groundPatch(0,44,13,82,cobbleMat);
 groundPatch(44,0,13,82,pathMat,Math.PI/2);
 groundPatch(0,0,39,31,pathMat);
@@ -1016,7 +1016,9 @@ function buildBiomeTerrain(zone){
   vertices.setX(i,lx*radius);vertices.setY(i,ly*radius);vertices.setZ(i,.045*Math.sin(angle*5+seed)+.025*Math.cos(angle*9-seed));
  }
  geometry.computeVertexNormals();
- const floor=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:zone.ground,roughness:.98,side:THREE.DoubleSide,flatShading:true}));
+ const floorMaterial=new THREE.MeshStandardMaterial({color:zone.ground,roughness:.98,side:THREE.DoubleSide,flatShading:true});
+ floorMaterial.map=makeGroundTexture(zone.id,28,28,zone.id==='ice'?71:(zone.id==='desert'?83:97));
+ const floor=new THREE.Mesh(geometry,floorMaterial);
  floor.rotation.x=-Math.PI/2;floor.position.set(zone.x,.028,zone.z);floor.receiveShadow=true;world.add(floor);
  const labelColor=zone.id==='ice'?'#e9fbff':(zone.id==='desert'?'#fff0c7':'#eaffdf');
  const titleMat=new THREE.MeshBasicMaterial({map:makeLabelTexture(zone.title,labelColor),side:THREE.DoubleSide});
@@ -1101,7 +1103,7 @@ buildBiomeTrail(0,-440,16,720,cobbleMat);
 buildBiomeTrail(440,0,16,720,pathMat,Math.PI/2);
 buildBiomeTrail(0,440,16,720,cobbleMat);
 // Biome-colored open ground reaches right from each gate; no central forest strip.
-function biomeRouteGround(x,z,w,d,color,rotation=0){const m=mat('routeGround_'+color,color,.98);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rotation;mesh.position.set(x,.085,z);mesh.receiveShadow=true;world.add(mesh);}
+function biomeRouteGround(x,z,w,d,color,rotation=0){const mode=color===0xdab66f?'desert':(color===0xd9edf4?'ice':'grass');const m=mat('routeGround_'+color,color,.98);m.map=makeGroundTexture(mode,22,22,color);m.needsUpdate=true;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rotation;mesh.position.set(x,.085,z);mesh.receiveShadow=true;world.add(mesh);}
 biomeRouteGround(0,-385,184,610,0xd9edf4);
 biomeRouteGround(385,0,610,520,0xdab66f,Math.PI/2);
 biomeRouteGround(0,385,184,610,0x315b37);
