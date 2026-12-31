@@ -212,29 +212,18 @@ let saveClock=0, dirtySave=true;
 const tempVec=new THREE.Vector3();
 const playerVelocity=new THREE.Vector3();
 
-/* Original lightweight Web Audio: ambient adventure melody and game SFX. */
-let gameAudioContext=null, audioMaster=null, audioMusic=null, audioSfx=null;
-let musicTimer=null, musicStep=0, audioEnabled=true, footstepClock=0, wasSprinting=false;
+/* Lightweight sound-effects-only Web Audio. No background music. */
+let gameAudioContext=null, audioMaster=null, audioSfx=null;
+let audioEnabled=true, footstepClock=0, wasSprinting=false;
 function gameTone(freq,duration,type='sine',volume=.08,destination=audioSfx,endFreq=null){
  if(!gameAudioContext||!audioEnabled)return;
  const now=gameAudioContext.currentTime,osc=gameAudioContext.createOscillator(),gain=gameAudioContext.createGain();
  osc.type=type;osc.frequency.setValueAtTime(Math.max(1,freq),now);
  if(endFreq)osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),now+duration);
- gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.018);
+ const louder=Math.min(.28,volume*1.7);
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,louder),now+.018);
  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
  osc.connect(gain);gain.connect(destination||audioSfx);osc.start(now);osc.stop(now+duration+.035);
-}
-function startAdventureMusic(){
- if(musicTimer)return;
- const melody=[293.66,349.23,440,392,349.23,293.66,261.63,349.23,392,440,523.25,440,392,349.23,293.66,261.63];
- musicTimer=setInterval(()=>{
-  if(!audioEnabled||!gameAudioContext||gameAudioContext.state!=='running')return;
-  const f=melody[musicStep%melody.length];
-  gameTone(f,.52,'sine',.19,audioMusic,f*.995);
-  if(musicStep%4===0)gameTone(f/2,.9,'triangle',.105,audioMusic,f/2*.99);
-  if(musicStep%8===6)gameTone(f*1.5,.34,'sine',.075,audioMusic);
-  musicStep++;
- },560);
 }
 function initGameAudio(){
  if(!audioEnabled)return;
@@ -242,41 +231,40 @@ function initGameAudio(){
  if(!AudioCtor){audioEnabled=false;updateAudioButton();return;}
  if(!gameAudioContext){
   gameAudioContext=new AudioCtor();
-  audioMaster=gameAudioContext.createGain();audioMaster.gain.value=.95;audioMaster.connect(gameAudioContext.destination);
-  audioMusic=gameAudioContext.createGain();audioMusic.gain.value=.42;audioMusic.connect(audioMaster);
-  audioSfx=gameAudioContext.createGain();audioSfx.gain.value=.90;audioSfx.connect(audioMaster);
+  audioMaster=gameAudioContext.createGain();audioMaster.gain.value=.92;audioMaster.connect(gameAudioContext.destination);
+  audioSfx=gameAudioContext.createGain();audioSfx.gain.value=1.0;audioSfx.connect(audioMaster);
  }
  if(gameAudioContext.state==='suspended')gameAudioContext.resume().catch(()=>{});
- startAdventureMusic();updateAudioButton();
+ updateAudioButton();
 }
 function updateAudioButton(){
  const b=$('audioToggle');if(!b)return;
- b.textContent=audioEnabled?'🔊 AUDIO':'🔇 MUTED';b.setAttribute('aria-pressed',audioEnabled?'true':'false');
- b.setAttribute('aria-label',audioEnabled?'Mute game audio':'Enable game audio');
+ b.textContent=audioEnabled?'🔊 SFX ON':'🔇 MUTED';b.setAttribute('aria-pressed',audioEnabled?'true':'false');
+ b.setAttribute('aria-label',audioEnabled?'Mute game sound effects':'Enable game sound effects');
 }
 function toggleGameAudio(){
  audioEnabled=!audioEnabled;
- if(audioEnabled){initGameAudio();if(audioMaster)audioMaster.gain.setTargetAtTime(.95,gameAudioContext.currentTime,.04);gameTone(620,.12,'sine',.10,audioSfx,880);}
+ if(audioEnabled){initGameAudio();if(audioMaster)audioMaster.gain.setTargetAtTime(.92,gameAudioContext.currentTime,.04);gameTone(620,.12,'sine',.14,audioSfx,880);}
  else if(audioMaster&&gameAudioContext){audioMaster.gain.setTargetAtTime(.0001,gameAudioContext.currentTime,.035);}
  updateAudioButton();
 }
 function playGameSfx(kind){
  if(!audioEnabled||!gameAudioContext||gameAudioContext.state!=='running')return;
  switch(kind){
-  case 'attack':gameTone(470,.19,'sawtooth',.095,audioSfx,135);gameTone(190,.12,'triangle',.04,audioSfx,95);break;
-  case 'hit':gameTone(125,.16,'square',.10,audioSfx,58);gameTone(720,.07,'triangle',.035,audioSfx,330);break;
-  case 'defeat':gameTone(520,.14,'sine',.10,audioSfx,780);setTimeout(()=>gameTone(780,.22,'sine',.075,audioSfx,1040),90);break;
-  case 'footstep':gameTone(92,.075,'triangle',.035,audioSfx,48);break;
-  case 'dash':gameTone(155,.28,'sawtooth',.09,audioSfx,680);break;
-  case 'jump':gameTone(250,.16,'triangle',.07,audioSfx,510);break;
-  case 'chop':gameTone(175,.12,'square',.075,audioSfx,82);gameTone(520,.07,'triangle',.035,audioSfx,290);break;
-  case 'mine':gameTone(660,.09,'square',.055,audioSfx,245);gameTone(180,.12,'triangle',.05,audioSfx,90);break;
-  case 'pickup':gameTone(720,.13,'sine',.065,audioSfx,1050);break;
-  case 'reward':gameTone(523,.18,'sine',.10,audioSfx);setTimeout(()=>gameTone(659,.2,'sine',.10,audioSfx),110);setTimeout(()=>gameTone(784,.28,'sine',.10,audioSfx),220);break;
-  case 'upgrade':gameTone(392,.18,'triangle',.11,audioSfx,523);setTimeout(()=>gameTone(587,.22,'sine',.10,audioSfx,784),110);break;
-  case 'damage':gameTone(115,.24,'sawtooth',.10,audioSfx,48);break;
-  case 'door':gameTone(210,.22,'triangle',.07,audioSfx,125);break;
-  case 'ui':gameTone(590,.075,'sine',.045,audioSfx,740);break;
+  case 'attack':gameTone(470,.19,'sawtooth',.16,audioSfx,135);gameTone(190,.12,'triangle',.10,audioSfx,95);break;
+  case 'hit':gameTone(125,.16,'square',.17,audioSfx,58);gameTone(720,.07,'triangle',.09,audioSfx,330);break;
+  case 'defeat':gameTone(520,.14,'sine',.16,audioSfx,780);setTimeout(()=>gameTone(780,.22,'sine',.13,audioSfx,1040),90);break;
+  case 'footstep':gameTone(92,.075,'triangle',.075,audioSfx,48);break;
+  case 'dash':gameTone(155,.28,'sawtooth',.16,audioSfx,680);break;
+  case 'jump':gameTone(250,.16,'triangle',.13,audioSfx,510);break;
+  case 'chop':gameTone(175,.12,'square',.14,audioSfx,82);gameTone(520,.07,'triangle',.09,audioSfx,290);break;
+  case 'mine':gameTone(660,.09,'square',.12,audioSfx,245);gameTone(180,.12,'triangle',.11,audioSfx,90);break;
+  case 'pickup':gameTone(720,.13,'sine',.13,audioSfx,1050);break;
+  case 'reward':gameTone(523,.18,'sine',.16,audioSfx);setTimeout(()=>gameTone(659,.2,'sine',.16,audioSfx),110);setTimeout(()=>gameTone(784,.28,'sine',.16,audioSfx),220);break;
+  case 'upgrade':gameTone(392,.18,'triangle',.18,audioSfx,523);setTimeout(()=>gameTone(587,.22,'sine',.16,audioSfx,784),110);break;
+  case 'damage':gameTone(115,.24,'sawtooth',.17,audioSfx,48);break;
+  case 'door':gameTone(210,.22,'triangle',.12,audioSfx,125);break;
+  case 'ui':gameTone(590,.075,'sine',.09,audioSfx,740);break;
  }
 }
 let jumpVelocity=0,jumpHeight=0,facingYaw=0;
