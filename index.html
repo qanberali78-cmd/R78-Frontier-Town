@@ -171,13 +171,14 @@
   </div></div>
   <div id="inventory" class="panel"><h2>🎒 Inventory</h2><p>Resources, currency aur upgraded gear.</p><div class="invGrid">
     <div class="invItem">🪵 Wood <strong id="invWood">0</strong></div><div class="invItem">🪨 Stone <strong id="invStone">0</strong></div><div class="invItem">⛓️ Iron <strong id="invIron">0</strong></div><div class="invItem">💠 Gems <strong id="invGems">0</strong></div>
-    <div class="invItem">🌿 Herbs <strong id="invHerbs">0</strong></div><div class="invItem">🐟 Fish <strong id="invFish">0</strong></div><div class="invItem">💎 Crystals <strong id="invCrystals">0</strong></div>
+    <div class="invItem">🌿 Herbs <strong id="invHerbs">0</strong></div><div class="invItem">🐟 Fish <strong id="invFish">0</strong><small id="invFishDetails" style="display:block;color:#a9c0d2;font-size:9px;margin-top:3px">Minnow 0 · Trout 0 · Koi 0 · Carp 0</small></div><div class="invItem">💎 Crystals <strong id="invCrystals">0</strong></div>
     <div class="invItem">🪙 Coins <strong id="invCoins">0</strong></div><div class="invItem">🧪 Health Potions <strong id="potions">2</strong></div>
     <div class="invItem">🗡️ Sword Level <strong id="invSword">1</strong></div><div class="invItem">🪓 Axe Level <strong id="invAxe">1</strong></div><div class="invItem">⛏️ Pickaxe Level <strong id="invPickaxe">1</strong></div>
   </div><div style="margin-top:14px;font-size:11px;color:#a9c0d2">I dabakar inventory band karo. Potion ke liye H dabao. U se forge khol sakte ho.</div></div>
   <div id="careerPanel" class="panel">
     <div class="careerHead"><div><h2 id="careerTitle">Town Jobs & Forge</h2><p id="careerDesc">Town ke logon se jobs lo aur blacksmith se apne tools upgrade karo.</p></div><button class="careerClose" id="careerClose">CLOSE ✕</button></div>
     <div class="jobBox" id="jobBox"><b id="jobName">Town Job</b><div id="jobDescription" class="careerFoot"></div><div id="jobProgress" class="jobProgress"></div><button class="careerAction" id="jobAction">Accept Job</button></div>
+    <div class="jobBox" id="fishTradeBox" style="display:none"><b>🐟 FISH MARKET</b><div id="fishTradeDetails" class="careerFoot" style="margin-top:6px">Sell your pond catches for Coins.</div><div id="fishTradeValue" class="jobProgress"></div><button class="careerAction" id="sellFishAction">SELL ALL FISH</button></div>
     <div class="upgradeTitle">⚒️ BLACKSMITH · GEAR UPGRADES</div>
     <div class="upgradeGrid">
       <button class="upgradeBtn" id="upgradeSword"><b>🗡️ Sword <span id="swordLevel">Lv. 1</span></b><small id="swordCost">XP se damage upgrade</small></button>
@@ -324,7 +325,7 @@ const clock = new THREE.Clock();
 const SAVE_KEY='r78_frontier_town_save_v2';
 let saveData=null;
 try{saveData=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){saveData=null;}
-const player={pos:new THREE.Vector3(0,0,36),yaw:0,pitch:0,health:100,maxHealth:100,xp:0,wood:0,stone:0,herbs:0,crystals:0,coins:100,kills:0,potions:2,tool:1,gear:{sword:1,axe:1,pickaxe:1},woodGathered:0,stoneMined:0,herbsGathered:0,fish:0,activeJob:null,completedJobs:[],inside:false,returnPos:null,attackReady:true,invulnerable:0};
+const player={pos:new THREE.Vector3(0,0,36),yaw:0,pitch:0,health:100,maxHealth:100,xp:0,wood:0,stone:0,herbs:0,crystals:0,coins:100,kills:0,potions:2,tool:1,gear:{sword:1,axe:1,pickaxe:1},woodGathered:0,stoneMined:0,herbsGathered:0,fish:0,fishInventory:{minnow:0,trout:0,moonKoi:0,crystalCarp:0},activeJob:null,completedJobs:[],inside:false,returnPos:null,attackReady:true,invulnerable:0};
 let gameStarted=false, inventoryOpen=false, mapOpen=false, careerOpen=false, questOpen=false, dialogueOpen=false, paused=false, currentRoom='', currentDungeon=null, roomWidth=15, roomDepth=13, currentCareerNPC=null, currentJobDef=null;
 const keys={};
 const MOVE_SPEED=8.2, SPRINT_SPEED=15.8;
@@ -1883,12 +1884,21 @@ function castFishingLine(){
  playerFishingBobber.position.set(43+(Math.random()-.5)*5,.52,-29.5+(Math.random()-.5)*4);
  playerFishingBobber.visible=true;updateFishingPanel();playGameSfx('pickup');
 }
+const fishCatalog=[
+ {id:'minnow',name:'Pond Minnow',rarity:'COMMON',xp:5,chance:.58},
+ {id:'trout',name:'River Trout',rarity:'UNCOMMON',xp:9,chance:.86},
+ {id:'moonKoi',name:'Moon Koi',rarity:'RARE',xp:18,chance:.98},
+ {id:'crystalCarp',name:'Crystal Carp',rarity:'LEGENDARY',xp:35,chance:1}
+];
 function reelFishingLine(){
  if(!fishingOpen||!fishingBite)return;
  fishingBite=false;fishingActive=false;fishingClock=0;playerFishingBobber.visible=false;
- const amount=Math.random()<.16?2:1;player.fish=(player.fish||0)+amount;player.xp+=amount*5;player.coins+=amount*4;
- fishingMessage='Catch successful! +'+amount+' Fish · +'+amount*5+' XP · +'+amount*4+' Coins. Dobara cast kar sakte ho.';
- playGameSfx('reward');updateUI();dirtySave=true;saveGame();toast('Fish caught! +'+amount+' Fish');updateFishingPanel();
+ const roll=Math.random(),caught=fishCatalog.find(f=>roll<f.chance)||fishCatalog[fishCatalog.length-1];
+ const amount=Math.random()<.1?2:1;
+ player.fishInventory[caught.id]=(player.fishInventory[caught.id]||0)+amount;
+ player.fish=(player.fish||0)+amount;player.xp+=caught.xp*amount;
+ fishingMessage='Catch: '+caught.name+' · '+caught.rarity+' · '+amount+' fish · +'+caught.xp*amount+' XP. Merchant ke paas bech sakte ho.';
+ playGameSfx('reward');updateUI();dirtySave=true;saveGame();toast(caught.rarity+' CATCH: '+caught.name+'!');updateFishingPanel();
 }
 function updateFishing(dt){
  if(!fishingOpen||!fishingActive||fishingBite)return;
@@ -1964,7 +1974,7 @@ function updateUI(){
  $('healthText').textContent=Math.max(0,Math.ceil(player.health))+' / '+player.maxHealth;$('healthFill').style.width=Math.max(0,player.health/player.maxHealth*100)+'%';
  $('xpText').textContent=player.xp+' XP';const xpTargets=['sword','axe','pickaxe'].filter(k=>player.gear[k]<5).map(k=>upgradeCost(player.gear[k]));const nextXpCost=xpTargets.length?Math.min(...xpTargets):1;$('xpFill').style.width=Math.min(100,player.xp/nextXpCost*100)+'%';
  $('woodCount').textContent=player.wood;$('stoneCount').textContent=player.stone;$('killCount').textContent=player.kills;
- $('invWood').textContent=player.wood;$('invStone').textContent=player.stone;$('invIron').textContent=player.iron||0;$('invGems').textContent=player.gems||0;$('invHerbs').textContent=player.herbs;$('invFish').textContent=player.fish||0;$('invCrystals').textContent=player.crystals;$('invCoins').textContent=player.coins;$('potions').textContent=player.potions;
+ $('invWood').textContent=player.wood;$('invStone').textContent=player.stone;$('invIron').textContent=player.iron||0;$('invGems').textContent=player.gems||0;$('invHerbs').textContent=player.herbs;$('invFish').textContent=player.fish||0;$('invFishDetails').textContent='Minnow '+(player.fishInventory.minnow||0)+' · Trout '+(player.fishInventory.trout||0)+' · Koi '+(player.fishInventory.moonKoi||0)+' · Carp '+(player.fishInventory.crystalCarp||0);$('invCrystals').textContent=player.crystals;$('invCoins').textContent=player.coins;$('potions').textContent=player.potions;
  $('invSword').textContent=player.gear.sword;$('invAxe').textContent=player.gear.axe;$('invPickaxe').textContent=player.gear.pickaxe;
  $('resources').innerHTML='🪵 Wood: <b id="woodCount">'+player.wood+'</b><br>🪨 Stone: <b id="stoneCount">'+player.stone+'</b><br>⛓️ Iron: <b>'+(player.iron||0)+'</b><br>💠 Gems: <b>'+(player.gems||0)+'</b><br>🌿 Herbs: <b>'+player.herbs+'</b><br>🪙 Coins: <b>'+player.coins+'</b><br>👾 Defeated: <b id="killCount">'+player.kills+'</b>';
  for(let i=1;i<=3;i++)$('slot'+i).classList.toggle('active',player.tool===i);
@@ -1974,7 +1984,7 @@ function selectTool(n){player.tool=n;updateHeldTool();updateUI();dirtySave=true;
 function saveGame(){
  if(!gameStarted)return;
  const pos=player.inside&&player.returnPos?player.returnPos:player.pos;
- const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,fish:player.fish||0,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),discoveredBiomes:[...discoveredBiomes],defeatedBosses:[...defeatedBosses],claimedMilestones:[...claimedMilestones],harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
+ const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,fish:player.fish||0,fishInventory:player.fishInventory,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),discoveredBiomes:[...discoveredBiomes],defeatedBosses:[...defeatedBosses],claimedMilestones:[...claimedMilestones],harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));$('saveStatus').textContent='● Progress saved';dirtySave=false;}catch(e){$('saveStatus').textContent='● Save unavailable';}
 }
 function restoreGame(){if(!saveData)return;
@@ -1982,7 +1992,7 @@ function restoreGame(){if(!saveData)return;
  // Older Prototype 09 saves may contain a position inside a rotated house collision box.
  if(wallCollision(player.pos.x,player.pos.z))player.pos.copy(findSafeOutsidePosition(player.pos));
  player.yaw=Number(saveData.yaw)||0;player.health=THREE.MathUtils.clamp(Number(saveData.health)||100,1,100);player.xp=Math.max(0,Number(saveData.xp)||0);player.wood=Math.max(0,Number(saveData.wood)||0);player.stone=Math.max(0,Number(saveData.stone)||0);player.iron=Math.max(0,Number(saveData.iron)||0);player.gems=Math.max(0,Number(saveData.gems)||0);player.herbs=Math.max(0,Number(saveData.herbs)||0);player.crystals=Math.max(0,Number(saveData.crystals)||0);player.coins=Math.max(0,Number(saveData.coins??100)||0);player.kills=Math.max(0,Number(saveData.kills)||0);player.potions=Math.max(0,Number(saveData.potions)||0);player.tool=THREE.MathUtils.clamp(Number(saveData.tool)||1,1,3);
- player.gear={sword:1,axe:1,pickaxe:1,...(saveData.gear||{})};player.woodGathered=Math.max(0,Number(saveData.woodGathered)||0);player.stoneMined=Math.max(0,Number(saveData.stoneMined)||0);player.herbsGathered=Math.max(0,Number(saveData.herbsGathered)||0);player.fish=Math.max(0,Number(saveData.fish)||0);player.activeJob=saveData.activeJob||null;player.completedJobs=Array.isArray(saveData.completedJobs)?saveData.completedJobs:[];
+ player.gear={sword:1,axe:1,pickaxe:1,...(saveData.gear||{})};player.woodGathered=Math.max(0,Number(saveData.woodGathered)||0);player.stoneMined=Math.max(0,Number(saveData.stoneMined)||0);player.herbsGathered=Math.max(0,Number(saveData.herbsGathered)||0);player.fishInventory={minnow:0,trout:0,moonKoi:0,crystalCarp:0,...(saveData.fishInventory||{})};if(!saveData.fishInventory)player.fishInventory.minnow=Math.max(0,Number(saveData.fish)||0);player.fish=Object.values(player.fishInventory).reduce((sum,n)=>sum+Math.max(0,Number(n)||0),0);player.activeJob=saveData.activeJob||null;player.completedJobs=Array.isArray(saveData.completedJobs)?saveData.completedJobs:[];
  for(const chest of treasureChests){if(Array.isArray(saveData.openedChests)&&saveData.openedChests.includes(chest.id)){chest.opened=true;chest.lidPivot.rotation.x=-1.08;chest.gem.visible=false;chest.aura.visible=false;}}
  updateHeldTool();updateUI();toast('Saved world restored. Welcome back!');}
 
@@ -1997,6 +2007,7 @@ function currentJobProgress(){if(!player.activeJob)return 0;return Math.max(0,st
 function upgradeCost(level){return level*50;}
 function updateCareerPanel(){
  const labels={sword:'Sword',axe:'Axe',pickaxe:'Pickaxe'};
+ const tradeBox=$('fishTradeBox'),merchant=!!(currentCareerNPC&&currentCareerNPC.role==='merchant');tradeBox.style.display=merchant?'block':'none';if(merchant){const total=(player.fishInventory.minnow||0)*6+(player.fishInventory.trout||0)*14+(player.fishInventory.moonKoi||0)*40+(player.fishInventory.crystalCarp||0)*120;$('fishTradeDetails').textContent='Minnow: 6 · Trout: 14 · Moon Koi: 40 · Crystal Carp: 120 Coins each.';$('fishTradeValue').textContent='Your catch: '+(player.fish||0)+' fish · Estimated value: '+total+' Coins';$('sellFishAction').disabled=(player.fish||0)===0;}
  for(const k of ['sword','axe','pickaxe']){const lv=player.gear[k],cost=upgradeCost(lv);$(''+k+'Level').textContent='Lv. '+lv;$(''+k+'Cost').textContent=lv>=5?'MAX LEVEL':`Next: ${cost} XP`;}
  if(currentJobDef){$('jobBox').style.display='block';$('jobName').textContent=currentJobDef.title;$('jobDescription').textContent=currentJobDef.goal;
   if(player.activeJob&&player.activeJob.id===currentJobDef.id){const pr=currentJobProgress();$('jobProgress').textContent=`Progress: ${Math.min(pr,player.activeJob.target)} / ${player.activeJob.target}`;$('jobAction').textContent=pr>=player.activeJob.target?'CLAIM REWARD':'JOB IN PROGRESS';$('jobAction').disabled=pr<player.activeJob.target;}
@@ -2014,6 +2025,15 @@ function openCareer(npc=null,forgeOnly=false){
  updateCareerPanel();if(document.pointerLockElement)document.exitPointerLock?.();
 }
 function closeCareer(){careerOpen=false;$('careerPanel').style.display='none';currentCareerNPC=null;currentJobDef=null;}
+function sellAllFish(){
+ const inv=player.fishInventory||{minnow:0,trout:0,moonKoi:0,crystalCarp:0};
+ const total=(inv.minnow||0)*6+(inv.trout||0)*14+(inv.moonKoi||0)*40+(inv.crystalCarp||0)*120;
+ const sold=Object.values(inv).reduce((sum,n)=>sum+Math.max(0,Number(n)||0),0);
+ if(!sold){toast('Sell karne ke liye fish nahi hain.');return;}
+ player.coins+=total;player.fishInventory={minnow:0,trout:0,moonKoi:0,crystalCarp:0};player.fish=0;
+ playGameSfx('reward');updateUI();saveGame();toast(sold+' fish sold! +'+total+' Coins');updateCareerPanel();
+}
+$('sellFishAction').addEventListener('click',sellAllFish);
 function jobAction(){if(!currentJobDef)return;if(player.activeJob&&player.activeJob.id===currentJobDef.id){if(currentJobProgress()<player.activeJob.target)return;playGameSfx('reward');player.coins+=currentJobDef.rewardCoins;player.xp+=currentJobDef.rewardXp;player.completedJobs.push(currentJobDef.id);player.activeJob=null;toast('Job complete! +'+currentJobDef.rewardCoins+' Coins aur +'+currentJobDef.rewardXp+' XP');}else if(!player.activeJob){player.activeJob={id:currentJobDef.id,stat:currentJobDef.stat,start:statValue(currentJobDef.stat),target:currentJobDef.target};toast('Job accepted: '+currentJobDef.title);}updateUI();saveGame();}
 function upgradeGear(kind){const lv=player.gear[kind];if(lv>=5){toast(kind+' MAX LEVEL par hai.');return;}const cost=upgradeCost(lv);if(player.xp<cost){toast('XP kam hain: upgrade ke liye '+cost+' XP chahiye.');return;}player.xp-=cost;player.gear[kind]++;updateUI();saveGame();playGameSfx('upgrade');toast(kind.toUpperCase()+' upgraded to Level '+player.gear[kind]+'! (-'+cost+' XP)');}
 $('careerClose').addEventListener('click',closeCareer);$('jobAction').addEventListener('click',jobAction);$('upgradeSword').addEventListener('click',()=>upgradeGear('sword'));$('upgradeAxe').addEventListener('click',()=>upgradeGear('axe'));$('upgradePickaxe').addEventListener('click',()=>upgradeGear('pickaxe'));
