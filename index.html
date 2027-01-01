@@ -115,7 +115,7 @@
     <div class="feature">🏰 <b>Medieval European Town</b> — stone streets, timber houses aur bazaar</div>
     <div class="feature">🌲 <b>Dark Wilderness</b> — rugged hills, deep forest, iron aur gems</div><div class="feature">🏛️ <b>Museum & Animal Park</b> — unique museum interior, zoo, dogs, cats, sheep aur deer</div>
     <div class="feature">👾 <b>Wilderness Combat</b> — unique monster damage, guard squads aur AI</div>
-    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div><div class="feature">🧰 <b>Hidden Treasures</b> — town aur teen biomes mein 7 loot chests</div><div class="feature">🌦️ <b>Biome Weather</b> — ice snowfall, forest rain aur desert dust storms</div>
+    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div><div class="feature">🧰 <b>Hidden Treasures</b> — town aur teen biomes mein 7 loot chests</div><div class="feature">🌦️ <b>Biome Weather</b> — ice snowfall, forest rain aur desert dust storms</div><div class="feature">📜 <b>Expedition Journal</b> — 3 permanent milestones aur reward tracking (J key)</div>
     <div class="feature">📜 <b>Town Jobs</b> — lumberjack, gardener, guard aur merchant jobs</div>
     <div class="feature">🕳️ <b>22 Boss Dungeons</b> — har cave mein guards, boss aur 10-minute respawn</div>
   </div>
@@ -1864,7 +1864,7 @@ function jobAction(){if(!currentJobDef)return;if(player.activeJob&&player.active
 function upgradeGear(kind){const lv=player.gear[kind];if(lv>=5){toast(kind+' MAX LEVEL par hai.');return;}const cost=upgradeCost(lv);if(player.xp<cost){toast('XP kam hain: upgrade ke liye '+cost+' XP chahiye.');return;}player.xp-=cost;player.gear[kind]++;updateUI();saveGame();playGameSfx('upgrade');toast(kind.toUpperCase()+' upgraded to Level '+player.gear[kind]+'! (-'+cost+' XP)');}
 $('careerClose').addEventListener('click',closeCareer);$('jobAction').addEventListener('click',jobAction);$('upgradeSword').addEventListener('click',()=>upgradeGear('sword'));$('upgradeAxe').addEventListener('click',()=>upgradeGear('axe'));$('upgradePickaxe').addEventListener('click',()=>upgradeGear('pickaxe'));
 
-function toggleInventory(){inventoryOpen=!inventoryOpen;$('inventory').style.display=inventoryOpen?'block':'none';if(inventoryOpen&&mapOpen)toggleMap(false);if(inventoryOpen&&careerOpen)closeCareer();if(inventoryOpen&&document.pointerLockElement)document.exitPointerLock?.();}
+function toggleInventory(){if(questOpen)toggleQuestJournal(false);inventoryOpen=!inventoryOpen;$('inventory').style.display=inventoryOpen?'block':'none';if(inventoryOpen&&mapOpen)toggleMap(false);if(inventoryOpen&&careerOpen)closeCareer();if(inventoryOpen&&document.pointerLockElement)document.exitPointerLock?.();}
 function setLocation(txt){$('location').textContent=txt;}
 function spawnDungeonEncounter(d){
  const guardTypes=d.guardTypes||['Goblin','Wisp'];const guardDefs=[[guardTypes[0],490.5,498],[guardTypes[1]||guardTypes[0],509.5,498]];
