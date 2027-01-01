@@ -176,7 +176,7 @@
   <div id="mapModal"><div id="mapCard" class="panel">
     <div id="mapTitleRow"><span>🗺️ FRONTIER WORLD MAP</span><button id="mapClose">CLOSE · M</button></div>
     <canvas id="bigMap" width="720" height="720"></canvas>
-    <div id="mapLegend">🔵 You · 🟢 Townspeople · 🐾 Animals · 🟣 Dungeons · ⭐ Treasure · ❄️ Ice · 🏜️ Desert · 🌲 Forest · 🏰 Three town gates</div>
+    <div id="mapLegend">🔵 You · 🟢 Townspeople · 🐾 Animals · 🔷 Waystones · 🟣 Dungeons · ⭐ Treasure · ❄️ Ice · 🏜️ Desert · 🌲 Forest · 🏰 Three town gates</div>
   </div></div>
   <div id="inventory" class="panel"><h2>🎒 Inventory</h2><p>Resources, currency aur upgraded gear.</p><div class="invGrid">
     <div class="invItem">🪵 Wood <strong id="invWood">0</strong></div><div class="invItem">🪨 Stone <strong id="invStone">0</strong></div><div class="invItem">⛓️ Iron <strong id="invIron">0</strong></div><div class="invItem">💠 Gems <strong id="invGems">0</strong></div>
@@ -1769,7 +1769,8 @@ function drawWorldMap(canvas){
  for(const chest of treasureChests){if(chest.opened)continue;ctx.fillStyle='#ffd36b';ctx.strokeStyle='#fff0b5';ctx.lineWidth=Math.max(1,s*.002);ctx.beginPath();ctx.moveTo(px(chest.x),py(chest.z)-s*.009);ctx.lineTo(px(chest.x)+s*.009,py(chest.z));ctx.lineTo(px(chest.x),py(chest.z)+s*.009);ctx.lineTo(px(chest.x)-s*.009,py(chest.z));ctx.closePath();ctx.fill();ctx.stroke();}
  for(const d of dungeonPoints){ctx.fillStyle='#d19aff';ctx.beginPath();ctx.moveTo(px(d.x),py(d.z)-s*.012);ctx.lineTo(px(d.x)+s*.012,py(d.z));ctx.lineTo(px(d.x),py(d.z)+s*.012);ctx.lineTo(px(d.x)-s*.012,py(d.z));ctx.closePath();ctx.fill();}
  for(const r of resourceNodes){if(!r.active)continue;ctx.fillStyle=r.kind==='tree'?'#6bb75e':(r.kind==='iron'?'#b7c7d0':(r.kind==='gem'?'#47e2e0':'#aeb7b8'));ctx.fillRect(px(r.x)-s*.002,py(r.z)-s*.002,s*.004,s*.004);}
- // Waterfall and pond marker.
+ for(const w of waystones){ctx.beginPath();ctx.arc(px(w.x),py(w.z),s*.009,0,Math.PI*2);ctx.fillStyle=activatedWaystones.has(w.id)?'#7ce8ff':'#a4b2bd';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,s*.002);ctx.stroke();}
+// Waterfall and pond marker.
  ctx.fillStyle='#53cbed';ctx.beginPath();ctx.ellipse(px(43),py(-29.5),s*.058,s*.037,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b4e7ef';ctx.beginPath();ctx.arc(px(45),py(-49),s*.023,0,Math.PI*2);ctx.fill();
  // Player marker and facing indicator.
  const mapPlayerPos=player.inside&&player.returnPos?player.returnPos:player.pos;ctx.save();ctx.translate(px(mapPlayerPos.x),py(mapPlayerPos.z));ctx.rotate(-player.yaw);ctx.fillStyle='#55baff';ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,s*.003);ctx.beginPath();ctx.moveTo(0,-s*.018);ctx.lineTo(s*.012,s*.014);ctx.lineTo(-s*.012,s*.014);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
@@ -1839,7 +1840,8 @@ function drawLocalRadar(canvas){
  for(const n of resourceNodes){if(!n.active)continue;dot(n.x,n.z,n.kind==='tree'?'#6bb75e':(n.kind==='iron'?'#b7c7d0':(n.kind==='gem'?'#47e2e0':'#aeb7b8')),1.8);}
  // Unopened treasure caches use a gold star so nearby loot is easy to spot.
  for(const chest of treasureChests){if(chest.opened||Math.hypot(chest.x-mapPos.x,chest.z-mapPos.z)>visibleRange)continue;const p=pt(chest.x,chest.z);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI/4);ctx.fillStyle='#ffd36b';ctx.strokeStyle='#fff4ca';ctx.lineWidth=1.6;ctx.fillRect(-3.8,-3.8,7.6,7.6);ctx.strokeRect(-3.8,-3.8,7.6,7.6);ctx.restore();}
- dot(43,-29.5,'#53cbed',5);
+ for(const w of waystones){if(Math.hypot(w.x-mapPos.x,w.z-mapPos.z)<=visibleRange)dot(w.x,w.z,activatedWaystones.has(w.id)?'#76e7ff':'#a1aeb8',4.2);}
+  dot(43,-29.5,'#53cbed',5);
 
  // Fixed player marker: map rotates with the player's heading, keeping the player centred.
  ctx.save();ctx.translate(cx,cy);
