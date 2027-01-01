@@ -110,7 +110,9 @@
 /* Game audio switch */
 #audioToggle{position:absolute;right:14px;bottom:12px;pointer-events:auto;z-index:12;padding:8px 11px;border:1px solid rgba(120,197,238,.38);border-radius:9px;background:rgba(7,20,30,.88);color:#eaf7ff;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.5px;cursor:pointer;box-shadow:0 4px 15px #0005}
 #audioToggle:hover{background:rgba(21,53,72,.96)}
-@media(max-width:700px){#audioToggle{right:7px;bottom:7px;padding:7px 8px;font-size:9px}}
+#qualityToggle{position:absolute;right:112px;bottom:12px;pointer-events:auto;z-index:12;padding:8px 10px;border:1px solid rgba(120,197,238,.38);border-radius:9px;background:rgba(7,20,30,.88);color:#eaf7ff;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.35px;cursor:pointer;box-shadow:0 4px 15px #0005}
+#qualityToggle:hover{background:rgba(21,53,72,.96)}
+@media(max-width:700px){#audioToggle{right:7px;bottom:7px;padding:7px 8px;font-size:9px}#qualityToggle{right:94px;bottom:7px;padding:7px 7px;font-size:8px}}
 
 </style>
 </head>
@@ -130,7 +132,7 @@
   </div>
   <button id="start">ENTER THE FRONTIER</button><button id="newWorld">NEW WORLD</button>
   <div id="saveNote" class="saveNote">Auto-save: resources, monsters aur progress har kuch seconds baad save hogi.</div>
-  <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · J journal · E / Esc close dialogue · Shift dash / sprint</div>
+  <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · J journal · P graphics mode · E / Esc close dialogue · Shift dash / sprint</div>
 </div></div>
 <div id="hud"><div id="radarCompass">NORTH <span>000°</span></div><div id="bossHud"><div class="bossLine"><strong id="bossName">DUNGEON BOSS</strong><span id="bossStatus">BOSS BATTLE</span></div><div class="bossTrack"><span id="bossFill"></span></div><div class="bossFoot" id="bossHpText">100%</div></div>
   <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="worldTime">DAY · 12:00</div><div id="worldWeather">CLEAR SKIES</div><div id="vitals">
@@ -143,7 +145,7 @@
   </div>
   <div id="resources" class="panel">🪵 Wood: <b id="woodCount">0</b><br>🪨 Stone: <b id="stoneCount">0</b><br>👾 Defeated: <b id="killCount">0</b></div>
   <div id="crosshair"></div><div id="prompt" class="panel"></div><div id="toast" class="panel"></div><div id="saveStatus" class="panel">● Auto-save ready</div>
-  <button id="audioToggle" type="button" aria-label="Mute game audio">🔊 AUDIO</button><button id="questToggle" type="button">📜 J · JOURNAL</button>
+  <button id="audioToggle" type="button" aria-label="Mute game audio">🔊 AUDIO</button><button id="qualityToggle" type="button">✨ BALANCED</button><button id="questToggle" type="button">📜 J · JOURNAL</button>
   <div id="bottom">
     <div class="slot active" id="slot1"><span class="emoji">🗡️</span><span class="key">1</span><br>Sword</div>
     <div class="slot" id="slot2"><span class="emoji">🪓</span><span class="key">2</span><br>Axe</div>
@@ -1677,6 +1679,20 @@ function insideTown(x,z){let inside=false;for(let i=0,j=wallPts.length-1;i<wallP
 
 // ---------- UI and interactions ----------
 const $=id=>document.getElementById(id);
+let graphicsMode='balanced';try{graphicsMode=localStorage.getItem('r78_graphics_mode')==='performance'?'performance':'balanced';}catch(e){}
+function applyGraphicsMode(mode,notify=false){
+ graphicsMode=mode==='performance'?'performance':'balanced';
+ const low=graphicsMode==='performance';
+ renderer.setPixelRatio(Math.min(devicePixelRatio,low?.95:1.35));
+ renderer.setSize(innerWidth,innerHeight,false);composer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=!low;sun.castShadow=!low;
+ bloomPass.strength=low?.08:.2;bloomPass.radius=low?.2:.38;
+ try{localStorage.setItem('r78_graphics_mode',graphicsMode);}catch(e){}
+ const button=$('qualityToggle');if(button){button.textContent=low?'⚡ PERFORMANCE':'✨ BALANCED';button.setAttribute('aria-pressed',low?'true':'false');}
+ if(notify)toast(low?'Performance mode: lighter rendering and no dynamic shadows.':'Balanced mode: higher resolution and shadows enabled.');
+}
+$('qualityToggle').addEventListener('click',()=>applyGraphicsMode(graphicsMode==='balanced'?'performance':'balanced',true));
+applyGraphicsMode(graphicsMode);
 $('audioToggle').addEventListener('click',toggleGameAudio);
 updateAudioButton();
 let toastTimer=0, mapClock=0;
@@ -2175,12 +2191,12 @@ $('newWorld').addEventListener('click',()=>{if(confirm('New World shuru karna ha
 document.addEventListener('pointerlockchange',()=>{paused=false;});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!inventoryOpen){player.yaw+=e.movementX*.0024;player.pitch-=e.movementY*.0020;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.42,1.36);}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;
- if(e.code==='KeyE'){if(dialogueOpen)closeDialogue();else interact();}if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='KeyJ'&&gameStarted)toggleQuestJournal();if(e.code==='Escape'&&dialogueOpen)closeDialogue();else if(e.code==='Escape'&&questOpen)toggleQuestJournal(false);else if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;playGameSfx('jump');}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
+ if(e.code==='KeyE'){if(dialogueOpen)closeDialogue();else interact();}if(e.code==='KeyP'&&gameStarted)applyGraphicsMode(graphicsMode==='balanced'?'performance':'balanced',true);if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='KeyJ'&&gameStarted)toggleQuestJournal();if(e.code==='Escape'&&dialogueOpen)closeDialogue();else if(e.code==='Escape'&&questOpen)toggleQuestJournal(false);else if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;playGameSfx('jump');}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
 });document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(gameStarted&&!inventoryOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 window.addEventListener('beforeunload',saveGame);
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));composer.setSize(innerWidth,innerHeight);});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,graphicsMode==='performance'?.95:1.35));renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);});
 
 // A small visual hint for the entrance and dungeon paths.
 for(const p of [[-68,-28],[72,20],[-18,78]])groundPatch(p[0],p[1]+7,4,12,pathMat,.15);
