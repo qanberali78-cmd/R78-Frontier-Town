@@ -117,6 +117,14 @@
 #qualityToggle:hover{background:rgba(21,53,72,.96)}
 @media(max-width:700px){#audioToggle{right:7px;bottom:7px;padding:7px 8px;font-size:9px}#qualityToggle{right:94px;bottom:7px;padding:7px 7px;font-size:8px}}
 
+/* Ancient Waystone network */
+#waystonePanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,92vw);max-height:82vh;overflow:auto;display:none;pointer-events:auto;z-index:28;padding:18px;background:rgba(6,18,29,.97);border:1px solid rgba(112,207,255,.55);border-radius:15px;box-shadow:0 20px 60px #000b}
+.waystoneHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.waystoneHead h2{font-size:19px;color:#e8f7ff;margin:0}.waystoneSub{font-size:11px;color:#a9c2d1;line-height:1.55;margin:8px 0 13px}
+#waystoneDestinations{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.waystoneTravel{min-height:76px;text-align:left;padding:11px;border:1px solid #6ca9c566;border-radius:10px;background:linear-gradient(145deg,#17384a,#102332);color:#e9f7ff}
+.waystoneTravel b{display:block;font-size:12px;margin-bottom:5px}.waystoneTravel small{display:block;color:#a9c6d8;font-size:9px;line-height:1.4}.waystoneTravel span{display:block;margin-top:6px;font-size:9px;font-weight:900;letter-spacing:.7px;color:#8ce4ff}
+.waystoneTravel:disabled{opacity:.48;filter:saturate(.45)}.waystoneTravel:not(:disabled):hover{border-color:#7ce2ff;background:linear-gradient(145deg,#1c526d,#173346)}
+@media(max-width:520px){#waystonePanel{padding:13px}#waystoneDestinations{grid-template-columns:1fr}.waystoneTravel{min-height:62px}}
 </style>
 </head>
 <body>
@@ -129,7 +137,7 @@
     <div class="feature">🏰 <b>Medieval European Town</b> — stone streets, timber houses aur bazaar</div>
     <div class="feature">🌲 <b>Dark Wilderness</b> — rugged hills, deep forest, iron aur gems</div><div class="feature">🏛️ <b>Museum & Animal Park</b> — unique museum interior, zoo, dogs, cats, sheep aur deer</div>
     <div class="feature">👾 <b>Wilderness Combat</b> — unique monster damage, guard squads aur AI</div><div class="feature">🎣 <b>Pond Fishing</b> — 4 fish species, rarity tiers, timed reel-in aur Merchant fish market</div>
-    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div><div class="feature">🧰 <b>Hidden Treasures</b> — town aur teen biomes mein 7 loot chests</div><div class="feature">🌦️ <b>Biome Weather</b> — ice snowfall, forest rain aur desert dust storms</div><div class="feature">📜 <b>Expedition Journal</b> — 3 permanent milestones aur reward tracking (J key)</div><div class="feature">💬 <b>Resident Dialogue</b> — NPCs se in-game conversations aur region tips</div><div class="feature">👑 <b>Boss Battle HUD</b> — dungeon boss health, HP aur guard phase</div><div class="feature">⚙️ <b>Graphics Presets</b> — Battery Saver, Performance, Balanced aur Quality modes</div><div class="feature">✨ <b>Combat Feedback</b> — floating damage, defeat effects aur glowing treasure</div>
+    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div><div class="feature">🧰 <b>Hidden Treasures</b> — town aur teen biomes mein 7 loot chests</div><div class="feature">🌦️ <b>Biome Weather</b> — ice snowfall, forest rain aur desert dust storms</div><div class="feature">📜 <b>Expedition Journal</b> — 3 permanent milestones aur reward tracking (J key)</div><div class="feature">💬 <b>Resident Dialogue</b> — NPCs se in-game conversations aur region tips</div><div class="feature">👑 <b>Boss Battle HUD</b> — dungeon boss health, HP aur guard phase</div><div class="feature">⚙️ <b>Graphics Presets</b> — Battery Saver, Performance, Balanced aur Quality modes</div><div class="feature">🔷 <b>Ancient Waystones</b> — Town, Ice, Desert aur Forest fast travel shrines</div><div class="feature">✨ <b>Combat Feedback</b> — floating damage, defeat effects aur glowing treasure</div>
     <div class="feature">📜 <b>Town Jobs</b> — lumberjack, gardener, guard aur merchant jobs</div>
     <div class="feature">🕳️ <b>22 Boss Dungeons</b> — har cave mein guards, boss aur 10-minute respawn</div>
   </div>
@@ -164,6 +172,7 @@
   <div id="fishingPanel"><div class="fishingTag">FRONTIER POND</div><div class="fishingTitle">🎣 Fishing Spot</div><div id="fishingText" class="fishingText">Cast your line and watch the bobber. Reel in when a fish bites.</div><div class="fishingActions"><button id="fishingAction" class="fishingButton primary">CAST LINE</button><button id="fishingClose" class="fishingButton">CLOSE</button></div></div>
   <div id="dialoguePanel"><div class="dialogueHeader"><div><div class="dialogueTag">FRONTIER RESIDENT</div><h2 id="dialogueSpeaker">Resident</h2></div><button id="dialogueClose" class="dialogueClose">CLOSE ✕</button></div><div id="dialogueText" class="dialogueText"></div><div class="dialogueChoices"><button id="dialogueWilderness" class="dialogueChoice">Ask about wilderness</button><button id="dialogueTown" class="dialogueChoice">Ask about town life</button><button id="dialogueDangers" class="dialogueChoice">Ask about dangers</button><button id="dialogueBye" class="dialogueChoice primary">End conversation</button></div></div>
   <div id="questJournal"><div class="questHead"><h2>📜 Expedition Journal</h2><button id="questClose" class="questClose">CLOSE · J</button></div><div class="questSub">Frontier ke regions explore karo, hidden treasure dhoondo aur bosses ko harao. Progress automatically save hoti hai.</div><div id="questRows"></div><div class="careerFoot">Rewards milestones complete hotay hi milte hain. Town jobs ke liye residents se baat karo.</div></div>
+  <div id="waystonePanel"><div class="waystoneHead"><h2>🔷 Ancient Waystone Network</h2><button id="waystoneClose" class="questClose">CLOSE ✕</button></div><div class="waystoneSub">Naye waystones dhoondo aur E dabakar activate karo. Har activated waystone fast-travel ka naya destination unlock karta hai.</div><div id="waystoneDestinations"></div></div>
   <div id="mapModal"><div id="mapCard" class="panel">
     <div id="mapTitleRow"><span>🗺️ FRONTIER WORLD MAP</span><button id="mapClose">CLOSE · M</button></div>
     <canvas id="bigMap" width="720" height="720"></canvas>
@@ -326,14 +335,14 @@ const SAVE_KEY='r78_frontier_town_save_v2';
 let saveData=null;
 try{saveData=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){saveData=null;}
 const player={pos:new THREE.Vector3(0,0,36),yaw:0,pitch:0,health:100,maxHealth:100,xp:0,wood:0,stone:0,herbs:0,crystals:0,coins:100,kills:0,potions:2,tool:1,gear:{sword:1,axe:1,pickaxe:1},woodGathered:0,stoneMined:0,herbsGathered:0,fish:0,fishCaught:0,fishInventory:{minnow:0,trout:0,moonKoi:0,crystalCarp:0},activeJob:null,completedJobs:[],inside:false,returnPos:null,attackReady:true,invulnerable:0};
-let gameStarted=false, inventoryOpen=false, mapOpen=false, careerOpen=false, questOpen=false, dialogueOpen=false, paused=false, currentRoom='', currentDungeon=null, roomWidth=15, roomDepth=13, currentCareerNPC=null, currentJobDef=null;
+let gameStarted=false, inventoryOpen=false, mapOpen=false, careerOpen=false, questOpen=false, dialogueOpen=false, waystoneOpen=false, paused=false, currentRoom='', currentDungeon=null, roomWidth=15, roomDepth=13, currentCareerNPC=null, currentJobDef=null;
 const keys={};
 const MOVE_SPEED=8.2, SPRINT_SPEED=15.8;
-const colliders=[]; const buildingColliders=[]; const solidCircles=[]; const doors=[]; const gateObjects=[]; const resourceNodes=[]; const treasureChests=[]; const monsters=[]; const waterfallBits=[]; const dungeonPoints=[]; const townspeople=[]; const animals=[]; const animatedFoliage=[];
+const colliders=[]; const buildingColliders=[]; const solidCircles=[]; const doors=[]; const gateObjects=[]; const resourceNodes=[]; const treasureChests=[]; const waystones=[]; const monsters=[]; const waterfallBits=[]; const dungeonPoints=[]; const townspeople=[]; const animals=[]; const animatedFoliage=[];
 const savedHarvested=new Set(saveData?.harvested||[]);const savedOpenedChests=new Set(saveData?.openedChests||[]);
 const discoveredBiomes=new Set(Array.isArray(saveData?.discoveredBiomes)?saveData.discoveredBiomes:[]);
 const defeatedBosses=new Set(Array.isArray(saveData?.defeatedBosses)?saveData.defeatedBosses:(saveData?.defeated||[]).filter(id=>String(id).startsWith('dungeon-boss:')));
-const claimedMilestones=new Set(Array.isArray(saveData?.claimedMilestones)?saveData.claimedMilestones:[]);
+const claimedMilestones=new Set(Array.isArray(saveData?.claimedMilestones)?saveData.claimedMilestones:[]);const activatedWaystones=new Set(Array.isArray(saveData?.activatedWaystones)?saveData.activatedWaystones:[]);
 const savedResourceRespawns=new Map((Array.isArray(saveData?.resourceRespawns)?saveData.resourceRespawns:[]).filter(v=>v&&v.id).map(v=>[v.id,Number(v.at)||0]));
 const savedDefeated=new Set(saveData?.defeated||[]);
 const savedRespawns=new Map((Array.isArray(saveData?.respawns)?saveData.respawns:[]).filter(v=>v&&v.id).map(v=>[v.id,Number(v.at)||0]));
@@ -792,6 +801,22 @@ buildTreasureChest('deep-forest-relic',-230,625,'epic');
 // A small medieval windmill landmark; its sails rotate continuously.
 function buildWindmill(x,z){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);cylinder(g,3.1,4.0,9,8,mat('windmillStone',0xb8ad91),0,4.5,0);cylinder(g,3.2,3.2,.55,8,darkStone,0,8.8,0);cone(g,4.3,4.8,8,mat('windmillRoof',0x714a3b),0,11.2,0);for(const side of [-1,1]){box(g,.4,1.25,.25,woodMat,side*1.15,4.2,-3.7);box(g,.35,1.25,.25,woodMat,side*1.15,4.2,3.7);}const hub=new THREE.Group();hub.position.set(0,8.6,-3.7);g.add(hub);sphere(hub,.46,8,goldMat,0,0,0);for(let i=0;i<4;i++){const blade=new THREE.Group();blade.rotation.z=i*Math.PI/2;hub.add(blade);box(blade,.48,4.3,.22,plankMat,0,2.35,0,{cast:true});box(blade,1.12,1.15,.16,mat('millSail',0xe8dfc8),0,3.4,.02,{cast:true});box(blade,.13,4.0,.28,woodMat,0,2.25,.1);}const plaque=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.72),new THREE.MeshBasicMaterial({map:makeLabelTexture('OLD TOWN WINDMILL','#ffe7ad')}));plaque.position.set(0,2.25,-4.15);g.add(plaque);solidCircles.push({x,z,r:4.2,label:'windmill'});markShadows(g,true);return {group:g,hub};}
 const windmill=buildWindmill(-54,43);
+
+function buildWaystone(id,name,x,z,accent){
+ const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+ const stone=new THREE.MeshStandardMaterial({color:0x526675,roughness:.82}),metal=new THREE.MeshStandardMaterial({color:0x9eb6c5,roughness:.35,metalness:.58});
+ const coreMat=new THREE.MeshStandardMaterial({color:accent,roughness:.22,metalness:.28,emissive:accent,emissiveIntensity:activatedWaystones.has(id)?.8:.12});
+ const auraMat=new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:activatedWaystones.has(id)?.38:.12,depthWrite:false});
+ cylinder(g,1.45,1.7,.5,8,stone,0,.25,0);cylinder(g,.82,1.05,1,8,metal,0,.95,0);cylinder(g,.55,.72,.42,8,stone,0,1.66,0);
+ const core=new THREE.Mesh(new THREE.OctahedronGeometry(.72,1),coreMat);core.position.set(0,2.65,0);g.add(core);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.045,7,40),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.72}));ring.rotation.x=Math.PI/2;ring.position.y=1.98;g.add(ring);
+ const aura=new THREE.Mesh(new THREE.TorusGeometry(1.65,.028,6,40),auraMat);aura.rotation.x=Math.PI/2;aura.position.y=.12;g.add(aura);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2;const p=sphere(g,.14,7,metal,Math.cos(a)*1.2,1.5,Math.sin(a)*1.2,.8,1.6,.8);p.rotation.z=a;}
+ const plaque=new THREE.Mesh(new THREE.PlaneGeometry(3.8,.7),new THREE.MeshBasicMaterial({map:makeLabelTexture(name.toUpperCase(),'#e9f7ff'),transparent:true}));plaque.position.set(0,3.65,-.08);g.add(plaque);
+ const obj={id,name,x,z,group:g,core,ring,aura,phase:Math.random()*6.28};waystones.push(obj);markShadows(g,false);return obj;
+}
+buildWaystone('town','Frontier Town',0,0,0x70cfff);buildWaystone('ice','Frostreach Shrine',24,-330,0x87eaff);buildWaystone('desert','Sunscorch Shrine',330,24,0xffc76e);buildWaystone('forest','Greenveil Shrine',-24,330,0x9ce58b);
+
 
 // Removed overlapping decorative path overlays around the Town Hall approach; the main cobblestone road remains continuous.
 
@@ -1831,6 +1856,7 @@ function drawLocalRadar(canvas){
 function toggleMap(force){if(fishingOpen)closeFishingPanel();if(dialogueOpen)closeDialogue();if(questOpen)toggleQuestJournal(false);mapOpen=typeof force==='boolean'?force:!mapOpen;$('mapModal').style.display=mapOpen?'flex':'none';if(mapOpen){drawWorldMap(bigMap);if(document.pointerLockElement)document.exitPointerLock?.();if(careerOpen)closeCareer();}}
 $('mapWrap').addEventListener('click',()=>toggleMap(true));$('mapExpand').addEventListener('click',e=>{e.stopPropagation();toggleMap(true);});$('mapClose').addEventListener('click',()=>toggleMap(false));$('mapModal').addEventListener('click',e=>{if(e.target===$('mapModal'))toggleMap(false);});
 let bossHudClock=0;
+function updateWaystones(dt){for(const w of waystones){const active=activatedWaystones.has(w.id);w.core.rotation.y+=dt*.62;w.core.position.y=2.65+Math.sin(clock.elapsedTime*1.7+w.phase)*.16;w.ring.rotation.z+=dt*(active?.42:.18);w.aura.material.opacity=(active?.34:.1)+Math.sin(clock.elapsedTime*1.8+w.phase)*.055;}}
 function updateTreasureChests(dt){
  for(const chest of treasureChests){
   if(chest.opened)continue;
@@ -1971,9 +1997,10 @@ const expeditionGoals=[
  {id:'pathfinder',name:'Pathfinder',desc:'Ice, Desert aur Forest — teeno biomes visit karo.',target:3,reward:{coins:120,xp:60},label:'120 Coins · 60 XP'},
  {id:'treasure',name:'Treasure Hunter',desc:'World ke saare 7 hidden chests kholo.',target:7,reward:{coins:180,xp:75,gems:2},label:'180 Coins · 75 XP · 2 Gems'},
  {id:'bosses',name:'Boss Slayer',desc:'Kisi bhi 3 dungeon bosses ko defeat karo.',target:3,reward:{coins:250,xp:110,crystals:1},label:'250 Coins · 110 XP · 1 Crystal'},
- {id:'angler',name:'Master Angler',desc:'Pond se total 12 fish catch karo. Bechne ke baad bhi progress count rahegi.',target:12,reward:{coins:150,xp:80,gems:1},label:'150 Coins · 80 XP · 1 Gem'}
+ {id:'angler',name:'Master Angler',desc:'Pond se total 12 fish catch karo. Bechne ke baad bhi progress count rahegi.',target:12,reward:{coins:150,xp:80,gems:1},label:'150 Coins · 80 XP · 1 Gem'},
+  {id:'wayfarer',name:'Wayfarer',desc:'Town aur teenon biomes ke 4 Ancient Waystones activate karo.',target:4,reward:{coins:200,xp:90,gems:1},label:'200 Coins · 90 XP · 1 Gem'}
 ];
-function expeditionProgress(goal){if(goal.id==='pathfinder')return discoveredBiomes.size;if(goal.id==='treasure')return treasureChests.filter(chest=>chest.opened).length;if(goal.id==='angler')return player.fishCaught||0;return defeatedBosses.size;}
+function expeditionProgress(goal){if(goal.id==='pathfinder')return discoveredBiomes.size;if(goal.id==='treasure')return treasureChests.filter(chest=>chest.opened).length;if(goal.id==='angler')return player.fishCaught||0;if(goal.id==='wayfarer')return activatedWaystones.size;return defeatedBosses.size;}
 function renderQuestJournal(){
  if(!questOpen)return;
  const active=player.activeJob,job=active&&jobDefs[active.id];let html='';
@@ -2000,7 +2027,7 @@ function selectTool(n){player.tool=n;updateHeldTool();updateUI();dirtySave=true;
 function saveGame(){
  if(!gameStarted)return;
  const pos=player.inside&&player.returnPos?player.returnPos:player.pos;
- const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,fish:player.fish||0,fishCaught:player.fishCaught||0,fishInventory:player.fishInventory,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),discoveredBiomes:[...discoveredBiomes],defeatedBosses:[...defeatedBosses],claimedMilestones:[...claimedMilestones],harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
+ const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,fish:player.fish||0,fishCaught:player.fishCaught||0,fishInventory:player.fishInventory,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),discoveredBiomes:[...discoveredBiomes],defeatedBosses:[...defeatedBosses],claimedMilestones:[...claimedMilestones],activatedWaystones:[...activatedWaystones],harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));$('saveStatus').textContent='● Progress saved';dirtySave=false;}catch(e){$('saveStatus').textContent='● Save unavailable';}
 }
 function restoreGame(){if(!saveData)return;
@@ -2092,15 +2119,21 @@ function nearestThing(){let best=null,bd=4.2;
  if(Math.abs(player.pos.x-43)<15&&player.pos.z>-40&&player.pos.z<-18){const q=dist2D(player.pos.x,player.pos.z,43,-29.5);if(q<bd){bd=q;best={kind:'lake',obj:{},dist:q};}}
  for(const n of dungeonPoints){const q=dist2D(player.pos.x,player.pos.z,n.x,n.z);if(q<bd){bd=q;best={kind:'dungeon',obj:n,dist:q};}}
  for(const chest of treasureChests){if(chest.opened)continue;const q=dist2D(player.pos.x,player.pos.z,chest.x,chest.z);if(q<bd){bd=q;best={kind:'chest',obj:chest,dist:q};}}
+  for(const w of waystones){const q=dist2D(player.pos.x,player.pos.z,w.x,w.z);if(q<bd){bd=q;best={kind:'waystone',obj:w,dist:q};}}
  for(const r of resourceNodes){if(!r.active)continue;const q=dist2D(player.pos.x,player.pos.z,r.x,r.z);if(q<bd){bd=q;best={kind:'resource',obj:r,dist:q};}}
  for(const npc of townspeople){const q=dist2D(player.pos.x,player.pos.z,npc.group.position.x,npc.group.position.z);if(q<bd){bd=q;best={kind:'npc',obj:npc,dist:q};}}
  return best;
 }
+function openWaystonePanel(originId){waystoneOpen=true;$('waystoneDestinations').innerHTML=waystones.map(w=>{const unlocked=activatedWaystones.has(w.id),here=w.id===originId;return '<button class="waystoneTravel" data-waystone="'+w.id+'" '+(!unlocked||here?'disabled':'')+'><b>🔷 '+w.name+'</b><small>'+w.x+', '+w.z+'</small><span>'+(here?'CURRENT LOCATION':(unlocked?'TRAVEL HERE':'LOCKED · FIND TO ACTIVATE'))+'</span></button>';}).join('');$('waystonePanel').style.display='block';if(document.pointerLockElement)document.exitPointerLock?.();}
+function closeWaystonePanel(){waystoneOpen=false;$('waystonePanel').style.display='none';}
+function travelToWaystone(id){const d=waystones.find(w=>w.id===id);if(!d||!activatedWaystones.has(id)||player.inside)return;closeWaystonePanel();player.pos.copy(findSafeOutsidePosition(new THREE.Vector3(d.x+5,0,d.z+5)));playerVelocity.set(0,0,0);jumpHeight=0;jumpVelocity=0;playerRig.position.set(player.pos.x,0,player.pos.z);camera.position.set(player.pos.x,3.8,player.pos.z+5.35);camera.lookAt(player.pos.x,1.52,player.pos.z);setLocation(d.name);toast('Waystone travel complete: '+d.name);dirtySave=true;saveGame();}
+$('waystoneDestinations').addEventListener('click',e=>{const b=e.target.closest('button[data-waystone]');if(b&&!b.disabled)travelToWaystone(b.dataset.waystone);});$('waystoneClose').addEventListener('click',closeWaystonePanel);
 function interact(){
- if(!gameStarted||inventoryOpen||mapOpen||careerOpen||questOpen||dialogueOpen||fishingOpen)return;
+ if(!gameStarted||inventoryOpen||mapOpen||careerOpen||questOpen||dialogueOpen||fishingOpen||waystoneOpen)return;
  if(player.inside){exitRoom();return;}
  const t=nearestThing();if(!t){toast('Qareeb koi interactable cheez nahi.');return;}
  if(t.kind==='gate'){playGameSfx('door');t.obj.open=!t.obj.open;t.obj.anim=.001;toast(t.obj.label+(t.obj.open?' opening...':' closing...'));dirtySave=true;saveGame();return;}
+  if(t.kind==='waystone'){const w=t.obj;if(!activatedWaystones.has(w.id)){activatedWaystones.add(w.id);w.core.material.emissiveIntensity=.8;w.aura.material.opacity=.38;player.coins+=35;player.xp+=25;playGameSfx('reward');checkExpeditionMilestones();updateUI();dirtySave=true;saveGame();toast(w.name+' activated! +35 Coins · +25 XP');}openWaystonePanel(w.id);return;}
  if(t.kind==='lake'){openFishingPanel();return;}
  if(t.kind==='chest'){
   const chest=t.obj;chest.opened=true;chest.lidPivot.rotation.x=-1.08;chest.gem.visible=false;chest.aura.visible=false;
@@ -2257,7 +2290,7 @@ function updateMonsters(dt){
    }
  }
 }
-function updatePrompt(){if(!gameStarted||inventoryOpen||careerOpen||questOpen||dialogueOpen||fishingOpen){$('prompt').style.display='none';return;}let msg='';if(player.inside)msg='E  ·  Exit building';else{const t=nearestThing();if(t){if(t.kind==='gate')msg='E  ·  '+(t.obj.open?'Close ':'Open ')+t.obj.label;else if(t.kind==='lake')msg='E  ·  Fish at the pond';else if(t.kind==='chest')msg='E  ·  Open treasure chest';else if(t.kind==='door')msg=t.obj.open?'E  ·  Enter '+t.obj.name:'E  ·  Open '+t.obj.name+' door';else if(t.kind==='dungeon'){const left=monsters.filter(m=>m.guardFor===t.obj.id&&!m.dead).length;msg=left?'Dungeon guards: '+left+' · defeat them':'E  ·  Enter '+t.obj.label;}else if(t.kind==='resource')msg=t.obj.kind==='tree'?'E  ·  Gather Wood (Axe 2)':t.obj.kind==='rock'?'E  ·  Mine Stone (Pickaxe 3)':t.obj.kind==='iron'?'E  ·  Mine Iron Ore (Pickaxe 3)':t.obj.kind==='gem'?'E  ·  Mine Gems (Pickaxe 3)':'E  ·  Gather Forest Herb';else if(t.kind==='npc')msg='E  ·  '+(t.obj.role==='blacksmith'?'Open Forge':(['lumberjack','gardener','guard','merchant'].includes(t.obj.role)?'Town Job':'Talk to')+' '+t.obj.name);
+function updatePrompt(){if(!gameStarted||inventoryOpen||careerOpen||questOpen||dialogueOpen||fishingOpen||waystoneOpen){$('prompt').style.display='none';return;}let msg='';if(player.inside)msg='E  ·  Exit building';else{const t=nearestThing();if(t){if(t.kind==='gate')msg='E  ·  '+(t.obj.open?'Close ':'Open ')+t.obj.label;else if(t.kind==='waystone')msg=activatedWaystones.has(t.obj.id)?'E  ·  Open Waystone Network':'E  ·  Activate '+t.obj.name;else if(t.kind==='lake')msg='E  ·  Fish at the pond';else if(t.kind==='chest')msg='E  ·  Open treasure chest';else if(t.kind==='door')msg=t.obj.open?'E  ·  Enter '+t.obj.name:'E  ·  Open '+t.obj.name+' door';else if(t.kind==='dungeon'){const left=monsters.filter(m=>m.guardFor===t.obj.id&&!m.dead).length;msg=left?'Dungeon guards: '+left+' · defeat them':'E  ·  Enter '+t.obj.label;}else if(t.kind==='resource')msg=t.obj.kind==='tree'?'E  ·  Gather Wood (Axe 2)':t.obj.kind==='rock'?'E  ·  Mine Stone (Pickaxe 3)':t.obj.kind==='iron'?'E  ·  Mine Iron Ore (Pickaxe 3)':t.obj.kind==='gem'?'E  ·  Mine Gems (Pickaxe 3)':'E  ·  Gather Forest Herb';else if(t.kind==='npc')msg='E  ·  '+(t.obj.role==='blacksmith'?'Open Forge':(['lumberjack','gardener','guard','merchant'].includes(t.obj.role)?'Town Job':'Talk to')+' '+t.obj.name);
  }}
  $('prompt').textContent=msg;$('prompt').style.display=msg?'block':'none';}
 
@@ -2270,7 +2303,7 @@ $('newWorld').addEventListener('click',()=>{if(confirm('New World shuru karna ha
 document.addEventListener('pointerlockchange',()=>{paused=false;});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!inventoryOpen){player.yaw+=e.movementX*.0024;player.pitch-=e.movementY*.0020;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.42,1.36);}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;
- if(e.code==='KeyE'){if(fishingOpen){if(fishingBite)reelFishingLine();}else if(dialogueOpen)closeDialogue();else interact();}if(e.code==='KeyP'&&gameStarted)cycleGraphicsMode();if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='KeyJ'&&gameStarted)toggleQuestJournal();if(e.code==='Escape'&&fishingOpen)closeFishingPanel();else if(e.code==='Escape'&&dialogueOpen)closeDialogue();else if(e.code==='Escape'&&questOpen)toggleQuestJournal(false);else if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&!fishingOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;playGameSfx('jump');}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
+ if(e.code==='KeyE'){if(waystoneOpen)closeWaystonePanel();else if(fishingOpen){if(fishingBite)reelFishingLine();}else if(dialogueOpen)closeDialogue();else interact();}if(e.code==='Escape'&&waystoneOpen)closeWaystonePanel();if(e.code==='KeyP'&&gameStarted)cycleGraphicsMode();if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='KeyJ'&&gameStarted)toggleQuestJournal();if(e.code==='Escape'&&fishingOpen)closeFishingPanel();else if(e.code==='Escape'&&dialogueOpen)closeDialogue();else if(e.code==='Escape'&&questOpen)toggleQuestJournal(false);else if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&!fishingOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;playGameSfx('jump');}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
 });document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(gameStarted&&!inventoryOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
@@ -2360,7 +2393,7 @@ function updateBiomeWeather(dt){
 // ---------- Main loop ----------
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateFishing(dt);updateBossHud(dt);recordBiomeDiscovery();updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
-  updateCombatFloaters(dt);updateTreasureChests(dt);updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
+  updateCombatFloaters(dt);updateWaystones(dt);updateTreasureChests(dt);updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
   for(const f of animatedFoliage){if(f.node?.falling||f.node?.hitShake>0)continue;f.group.rotation.z=Math.sin(clock.elapsedTime*.75+f.phase)*.018;f.group.rotation.x=Math.cos(clock.elapsedTime*.62+f.phase)*.012;}
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
   windmill.hub.rotation.z+=dt*1.05;
