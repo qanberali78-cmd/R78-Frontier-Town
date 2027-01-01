@@ -404,7 +404,7 @@ function isGateGap(mid){
          (mid.x > 73 && Math.abs(mid.z)<11.5);
 }
 // Keep a wider clear opening around the East Gate and the nearby house passage.
-function isEastGateHouseGap(mid){return mid.x>68&&Math.abs(mid.z)<43;}
+function isEastGateHouseGap(mid){return mid.x>58&&Math.abs(mid.z)<66;}
 for(let i=0;i<n;i++){
   const a=wallPts[i], b=wallPts[(i+1)%n], mid=new THREE.Vector3().addVectors(a,b).multiplyScalar(.5);
   if(isGateGap(mid)||isEastGateHouseGap(mid)) continue;
