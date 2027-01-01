@@ -39,6 +39,9 @@
 @media(max-width:700px){#topLeft{width:160px;left:8px;top:8px;padding:9px}#mapWrap{right:8px;top:8px;width:154px;padding:6px}#miniMap{width:116px;height:116px;border-radius:50%;border:2px solid #96dfff88}#mapHead{font-size:8px}#resources{right:8px;top:164px;padding:7px 9px;min-width:110px;font-size:10px}#bottom{bottom:86px;gap:4px}.slot{width:60px;padding:6px 3px}.slot .emoji{font-size:19px}#prompt{bottom:154px;font-size:11px}#controlGuide{bottom:8px;gap:5px 9px;padding:6px 8px;font-size:9px;max-width:98vw}#mapCard{padding:9px}#mapLegend{font-size:9px}#introCard{padding:20px}#features{grid-template-columns:1fr}}
 
 #careerPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,94vw);max-height:88vh;overflow:auto;padding:18px;display:none;pointer-events:auto}
+#bossHud{position:absolute;left:50%;top:54px;transform:translateX(-50%);width:min(390px,68vw);display:none;padding:9px 13px 8px;border:1px solid rgba(255,130,103,.48);border-radius:10px;background:rgba(12,17,26,.9);box-shadow:0 6px 22px #0007;text-align:center}
+.bossLine{display:flex;justify-content:space-between;align-items:center;gap:10px}.bossLine strong{font-size:11px;letter-spacing:1.1px;color:#ffe0c9}.bossLine span{font-size:9px;font-weight:900;letter-spacing:.9px;color:#ffb08f}.bossTrack{height:8px;margin-top:7px;border-radius:10px;background:#493036;overflow:hidden}.bossTrack span{display:block;width:100%;height:100%;border-radius:10px;background:linear-gradient(90deg,#a52d48,#ff795f);transition:width .16s}.bossFoot{font-size:9px;color:#c7acaa;margin-top:4px;font-variant-numeric:tabular-nums}
+@media(max-width:700px){#bossHud{top:43px;width:min(320px,70vw);padding:7px 9px}.bossLine strong{font-size:9px}.bossTrack{height:6px}}
 #radarCompass{position:absolute;left:50%;top:13px;transform:translateX(-50%);padding:7px 14px;border:1px solid rgba(129,206,255,.42);border-radius:20px;background:rgba(7,20,30,.84);color:#e4f6ff;font-size:11px;font-weight:900;letter-spacing:1.3px;box-shadow:0 4px 16px #0005;text-shadow:0 1px 5px #000}
 #radarCompass span{color:#ffd27c;margin-left:7px;font-variant-numeric:tabular-nums}
 @media(max-width:700px){#radarCompass{top:8px;padding:5px 9px;font-size:9px;letter-spacing:.8px}}
@@ -129,7 +132,7 @@
   <div id="saveNote" class="saveNote">Auto-save: resources, monsters aur progress har kuch seconds baad save hogi.</div>
   <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · J journal · E / Esc close dialogue · Shift dash / sprint</div>
 </div></div>
-<div id="hud"><div id="radarCompass">NORTH <span>000°</span></div>
+<div id="hud"><div id="radarCompass">NORTH <span>000°</span></div><div id="bossHud"><div class="bossLine"><strong id="bossName">DUNGEON BOSS</strong><span id="bossStatus">BOSS BATTLE</span></div><div class="bossTrack"><span id="bossFill"></span></div><div class="bossFoot" id="bossHpText">100%</div></div>
   <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="worldTime">DAY · 12:00</div><div id="worldWeather">CLEAR SKIES</div><div id="vitals">
     <div><div class="barLabel"><span>HEALTH</span><span id="healthText">100 / 100</span></div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
     <div><div class="barLabel"><span>AVAILABLE XP</span><span id="xpText">0 XP</span></div><div class="bar"><div id="xpFill" class="fill xp" style="width:0%"></div></div></div>
@@ -1796,6 +1799,20 @@ function drawLocalRadar(canvas){
 }
 function toggleMap(force){if(dialogueOpen)closeDialogue();if(questOpen)toggleQuestJournal(false);mapOpen=typeof force==='boolean'?force:!mapOpen;$('mapModal').style.display=mapOpen?'flex':'none';if(mapOpen){drawWorldMap(bigMap);if(document.pointerLockElement)document.exitPointerLock?.();if(careerOpen)closeCareer();}}
 $('mapWrap').addEventListener('click',()=>toggleMap(true));$('mapExpand').addEventListener('click',e=>{e.stopPropagation();toggleMap(true);});$('mapClose').addEventListener('click',()=>toggleMap(false));$('mapModal').addEventListener('click',e=>{if(e.target===$('mapModal'))toggleMap(false);});
+let bossHudClock=0;
+function updateBossHud(dt){
+ bossHudClock+=dt;if(bossHudClock<.12)return;bossHudClock=0;
+ const hud=$('bossHud');
+ const boss=player.inside&&currentRoom==='dungeon'&&currentDungeon?monsters.find(m=>m.isBoss&&m.inDungeon&&m.dungeonId===currentDungeon.id):null;
+ if(!boss||boss.dead){hud.style.display='none';return;}
+ hud.style.display='block';
+ $('bossName').textContent=(currentDungeon?.bossName||boss.type).toUpperCase();
+ const guards=monsters.filter(m=>m.inDungeon&&m.dungeonId===boss.dungeonId&&!m.isBoss&&!m.dead).length;
+ $('bossStatus').textContent=boss.sleeping?'DEFEAT '+guards+' GUARDS':'BOSS BATTLE';
+ const pct=Math.max(0,Math.min(100,boss.hp/boss.maxHp*100));
+ $('bossFill').style.width=pct+'%';
+ $('bossHpText').textContent=Math.ceil(boss.hp)+' / '+boss.maxHp+' HP · '+Math.round(pct)+'%';
+}
 function updateMaps(dt){
  mapClock+=dt;
  if(mapClock>.18){
@@ -2234,7 +2251,7 @@ function updateBiomeWeather(dt){
 
 // ---------- Main loop ----------
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
- if(gameStarted){updateDayNight(dt);updatePlayer(dt);recordBiomeDiscovery();updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
+ if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateBossHud(dt);recordBiomeDiscovery();updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
   updateCombatFloaters(dt);updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
   for(const f of animatedFoliage){if(f.node?.falling||f.node?.hitShake>0)continue;f.group.rotation.z=Math.sin(clock.elapsedTime*.75+f.phase)*.018;f.group.rotation.x=Math.cos(clock.elapsedTime*.62+f.phase)*.012;}
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
