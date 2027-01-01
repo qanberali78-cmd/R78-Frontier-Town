@@ -1790,6 +1790,30 @@ $('mapWrap').addEventListener('click',()=>toggleMap(true));$('mapExpand').addEve
 function updateMaps(dt){mapClock+=dt;if(mapClock>.18){mapClock=0;drawLocalRadar(miniMap);if(mapOpen)drawWorldMap(bigMap);}}
 
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';toastTimer=2.4;}
+const combatFloaters=[];
+function spawnCombatFloater(label,position,color=0xffe5a0,large=false){
+ const canvas=document.createElement('canvas');canvas.width=384;canvas.height=112;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='900 '+(large?'48px':'54px')+' Inter, system-ui, sans-serif';
+ ctx.lineWidth=9;ctx.strokeStyle='rgba(8,18,28,.88)';ctx.strokeText(label,192,56);
+ ctx.shadowColor='#000';ctx.shadowBlur=12;ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillText(label,192,56);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false,depthTest:true,opacity:1});
+ const sprite=new THREE.Sprite(material);sprite.position.copy(position);sprite.position.y+=large?3.15:2.15;
+ sprite.scale.set(large?4.2:2.65,large?1.23:.82,1);world.add(sprite);
+ combatFloaters.push({sprite,material,texture,age:0,duration:large?1.35:.92,baseY:sprite.position.y,baseScale:large?4.2:2.65});
+}
+function updateCombatFloaters(dt){
+ for(let i=combatFloaters.length-1;i>=0;i--){
+  const f=combatFloaters[i];f.age+=dt;const p=Math.min(1,f.age/f.duration),ease=1-Math.pow(1-p,2);
+  f.sprite.position.y=f.baseY+ease*(f.duration>1?1.05:.82);
+  const pop=p<.16?1+(p/.16)*.16:1.16-(p-.16)*.16;
+  f.sprite.scale.set(f.baseScale*pop,f.baseScale*(f.duration>1?.293:.31)*pop,1);
+  f.material.opacity=1-Math.pow(p,1.7);
+  if(f.age>=f.duration){world.remove(f.sprite);f.texture.dispose();f.material.dispose();combatFloaters.splice(i,1);}
+ }
+}
 const expeditionGoals=[
  {id:'pathfinder',name:'Pathfinder',desc:'Ice, Desert aur Forest — teeno biomes visit karo.',target:3,reward:{coins:120,xp:60},label:'120 Coins · 60 XP'},
  {id:'treasure',name:'Treasure Hunter',desc:'World ke saare 7 hidden chests kholo.',target:7,reward:{coins:180,xp:75,gems:2},label:'180 Coins · 75 XP · 2 Gems'},
@@ -1943,10 +1967,10 @@ function interact(){
   player.xp+=5;updateUI();saveGame();return;
  }
 }
-function damagePlayer(amount){if(player.invulnerable>0||(player.inside&&currentRoom!=='dungeon'))return;playGameSfx('damage');player.health-=amount;player.invulnerable=1.0;toast('Monster ne hit kiya! -'+amount+' HP');if(player.health<=0){player.health=100;if(player.inside&&currentRoom==='dungeon'){const safe=player.returnPos?player.returnPos.clone():new THREE.Vector3(0,0,36);interiorGroup.visible=false;player.inside=false;for(const m of monsters){if(m.inDungeon)m.group.visible=false;}player.pos.copy(safe);player.returnPos=null;currentRoom='';currentDungeon=null;playerVelocity.set(0,0,0);toast('Dungeon se retreat karna para. Town ke bahar respawn hue.');}else{player.pos.set(0,0,36);toast('Town mein respawn hue.');}player.yaw=0;player.wood=Math.max(0,player.wood-2);player.stone=Math.max(0,player.stone-2);}updateUI();dirtySave=true;saveGame();}
+function damagePlayer(amount){if(player.invulnerable>0||(player.inside&&currentRoom!=='dungeon'))return;playGameSfx('damage');player.health-=amount;spawnCombatFloater('-'+amount+' HP',new THREE.Vector3(player.pos.x,0,player.pos.z),0xff6262,true);player.invulnerable=1.0;toast('Monster ne hit kiya! -'+amount+' HP');if(player.health<=0){player.health=100;if(player.inside&&currentRoom==='dungeon'){const safe=player.returnPos?player.returnPos.clone():new THREE.Vector3(0,0,36);interiorGroup.visible=false;player.inside=false;for(const m of monsters){if(m.inDungeon)m.group.visible=false;}player.pos.copy(safe);player.returnPos=null;currentRoom='';currentDungeon=null;playerVelocity.set(0,0,0);toast('Dungeon se retreat karna para. Town ke bahar respawn hue.');}else{player.pos.set(0,0,36);toast('Town mein respawn hue.');}player.yaw=0;player.wood=Math.max(0,player.wood-2);player.stone=Math.max(0,player.stone-2);}updateUI();dirtySave=true;saveGame();}
 function attack(){if(!gameStarted||inventoryOpen||mapOpen||careerOpen||questOpen||paused||(player.inside&&currentRoom!=='dungeon')||!player.attackReady)return;player.attackReady=false;setTimeout(()=>player.attackReady=true,420);const forward=new THREE.Vector3(-Math.sin(playerRig.rotation.y),0,-Math.cos(playerRig.rotation.y));let hit=null,bd=5.4;
  for(const m of monsters){if(m.dead||m.sleeping)continue;if(player.inside){if(!m.inDungeon||m.dungeonId!==currentDungeon?.id)continue;}else if(m.inDungeon)continue;const to=new THREE.Vector3(m.group.position.x-player.pos.x,0,m.group.position.z-player.pos.z);const d=to.length();if(d<bd&&d>0&&forward.dot(to.normalize())>.05){bd=d;hit=m;}}
- attackAnim=.48;slashVfx.visible=true;slashVfx.scale.setScalar(.62);slashVfx.rotation.z=-.72;for(const m of slashMaterials)m.opacity=.82;playGameSfx('attack');if(hit){hit.hitFlash=.24;hit.hitKick=.16;playGameSfx('hit');const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;if(hit.isBoss)defeatedBosses.add(hit.id);if(hit.warningRing)hit.warningRing.visible=false;hit.respawnAt=Date.now()+600000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.deathAnim=.72;hit.group.visible=true;player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;playGameSfx('defeat');if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');checkExpeditionMilestones();updateUI();dirtySave=true;saveGame();}}
+ attackAnim=.48;slashVfx.visible=true;slashVfx.scale.setScalar(.62);slashVfx.rotation.z=-.72;for(const m of slashMaterials)m.opacity=.82;playGameSfx('attack');if(hit){hit.hitFlash=.24;hit.hitKick=.16;playGameSfx('hit');const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;spawnCombatFloater('-'+dmg,hit.group.position,hit.isBoss?0xff9c63:0xffe39a,hit.isBoss);hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;if(hit.isBoss)defeatedBosses.add(hit.id);if(hit.warningRing)hit.warningRing.visible=false;hit.respawnAt=Date.now()+600000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.deathAnim=.72;hit.group.visible=true;spawnCombatFloater(hit.isBoss?'BOSS DOWN!':'DEFEATED!',hit.group.position,hit.isBoss?0x83eaff:0x91f0a7,true);player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;playGameSfx('defeat');if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');checkExpeditionMilestones();updateUI();dirtySave=true;saveGame();}}
  else toast(player.tool===1?'Sword swing! Koi monster range mein nahi.':'Tool swing!');}
 function drinkPotion(){if(questOpen)return;if(player.potions<=0){toast('Health potion khatam.');return;}if(player.health>=100){toast('Health already full hai.');return;}player.potions--;player.health=Math.min(100,player.health+40);toast('+40 Health');updateUI();dirtySave=true;saveGame();}
 
@@ -2172,7 +2196,7 @@ function updateBiomeWeather(dt){
 // ---------- Main loop ----------
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(gameStarted){updateDayNight(dt);updatePlayer(dt);recordBiomeDiscovery();updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
-  updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
+  updateCombatFloaters(dt);updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
   for(const f of animatedFoliage){if(f.node?.falling||f.node?.hitShake>0)continue;f.group.rotation.z=Math.sin(clock.elapsedTime*.75+f.phase)*.018;f.group.rotation.x=Math.cos(clock.elapsedTime*.62+f.phase)*.012;}
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
   windmill.hub.rotation.z+=dt*1.05;
