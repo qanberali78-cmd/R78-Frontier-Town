@@ -25,7 +25,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1720;color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}canvas{display:block;width:100%;height:100%;outline:none}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #0005;backdrop-filter:blur(8px)}
-#topLeft{position:absolute;left:16px;top:16px;width:220px;padding:12px 14px}#brand{font-weight:900;letter-spacing:1.8px;font-size:14px;color:var(--blue)}#location{font-size:13px;color:var(--muted);margin-top:3px}#worldTime{font-size:10px;color:#ffd18a;letter-spacing:1px;margin-top:4px;font-weight:800}
+#topLeft{position:absolute;left:16px;top:16px;width:220px;padding:12px 14px}#brand{font-weight:900;letter-spacing:1.8px;font-size:14px;color:var(--blue)}#location{font-size:13px;color:var(--muted);margin-top:3px}#worldTime{font-size:10px;color:#ffd18a;letter-spacing:1px;margin-top:4px;font-weight:800}#worldWeather{font-size:9px;color:#b9d5e5;letter-spacing:.8px;margin-top:2px}
 #vitals{margin-top:12px;display:grid;gap:7px}.barLabel{display:flex;justify-content:space-between;font-size:11px;color:#d6e7f5;margin-bottom:3px}.bar{height:8px;background:#253746;border-radius:20px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#23c783,#80ec9e);transition:width .2s}.fill.xp{background:linear-gradient(90deg,#388bff,#7bd5ff)}
 #resources{position:absolute;right:16px;top:16px;padding:11px 14px;min-width:160px;font-size:13px;line-height:1.8}#resources b{color:var(--gold);font-variant-numeric:tabular-nums}
 #bottom{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:end}
@@ -110,7 +110,7 @@
     <div class="feature">🏰 <b>Medieval European Town</b> — stone streets, timber houses aur bazaar</div>
     <div class="feature">🌲 <b>Dark Wilderness</b> — rugged hills, deep forest, iron aur gems</div><div class="feature">🏛️ <b>Museum & Animal Park</b> — unique museum interior, zoo, dogs, cats, sheep aur deer</div>
     <div class="feature">👾 <b>Wilderness Combat</b> — unique monster damage, guard squads aur AI</div>
-    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div><div class="feature">🧰 <b>Hidden Treasures</b> — town aur teen biomes mein 7 loot chests</div>
+    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div><div class="feature">🧰 <b>Hidden Treasures</b> — town aur teen biomes mein 7 loot chests</div><div class="feature">🌦️ <b>Biome Weather</b> — ice snowfall, forest rain aur desert dust storms</div>
     <div class="feature">📜 <b>Town Jobs</b> — lumberjack, gardener, guard aur merchant jobs</div>
     <div class="feature">🕳️ <b>22 Boss Dungeons</b> — har cave mein guards, boss aur 10-minute respawn</div>
   </div>
@@ -119,7 +119,7 @@
   <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · Shift dash / sprint · Esc mouse unlock</div>
 </div></div>
 <div id="hud">
-  <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="worldTime">DAY · 12:00</div><div id="vitals">
+  <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="worldTime">DAY · 12:00</div><div id="worldWeather">CLEAR SKIES</div><div id="vitals">
     <div><div class="barLabel"><span>HEALTH</span><span id="healthText">100 / 100</span></div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
     <div><div class="barLabel"><span>AVAILABLE XP</span><span id="xpText">0 XP</span></div><div class="bar"><div id="xpFill" class="fill xp" style="width:0%"></div></div></div>
   </div></div>
@@ -2064,9 +2064,86 @@ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camer
 // A small visual hint for the entrance and dungeon paths.
 for(const p of [[-68,-28],[72,20],[-18,78]])groundPatch(p[0],p[1]+7,4,12,pathMat,.15);
 
+// ---------- Biome weather: one lightweight particle group follows the player ----------
+const weatherGroup=new THREE.Group();world.add(weatherGroup);
+const WEATHER_COUNT=150;
+const weatherPointPositions=new Float32Array(WEATHER_COUNT*3);
+for(let i=0;i<WEATHER_COUNT;i++){
+ weatherPointPositions[i*3]=(Math.random()-.5)*42;
+ weatherPointPositions[i*3+1]=Math.random()*18+.5;
+ weatherPointPositions[i*3+2]=(Math.random()-.5)*42;
+}
+const weatherPointGeometry=new THREE.BufferGeometry();
+weatherPointGeometry.setAttribute('position',new THREE.BufferAttribute(weatherPointPositions,3));
+const snowMaterial=new THREE.PointsMaterial({color:0xe0f7ff,size:3.2,transparent:true,opacity:.76,depthWrite:false,sizeAttenuation:false});
+const dustMaterial=new THREE.PointsMaterial({color:0xe3c18a,size:2.5,transparent:true,opacity:.38,depthWrite:false,sizeAttenuation:false});
+const snowParticles=new THREE.Points(weatherPointGeometry,snowMaterial);
+const dustParticles=new THREE.Points(weatherPointGeometry,dustMaterial);
+weatherGroup.add(snowParticles,dustParticles);
+const RAIN_COUNT=95,rainPositions=new Float32Array(RAIN_COUNT*6);
+for(let i=0;i<RAIN_COUNT;i++){
+ const x=(Math.random()-.5)*42,y=Math.random()*19+1,z=(Math.random()-.5)*42;
+ const k=i*6;rainPositions[k]=x;rainPositions[k+1]=y;rainPositions[k+2]=z;
+ rainPositions[k+3]=x+.12;rainPositions[k+4]=y-.72;rainPositions[k+5]=z+.08;
+}
+const rainGeometry=new THREE.BufferGeometry();
+rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
+const rainMaterial=new THREE.LineBasicMaterial({color:0xa9d9ef,transparent:true,opacity:.29,depthWrite:false});
+const rainStreaks=new THREE.LineSegments(rainGeometry,rainMaterial);weatherGroup.add(rainStreaks);
+let activeWeather='clear',weatherRefresh=0;
+function setWeather(kind){
+ if(kind===activeWeather)return;
+ activeWeather=kind;
+ snowParticles.visible=kind==='snow';dustParticles.visible=kind==='dust';rainStreaks.visible=kind==='rain';
+ const label=kind==='snow'?'❄ SNOWFALL':kind==='rain'?'🌧 LIGHT RAIN':kind==='dust'?'🌬 DUST STORM':'☀ CLEAR SKIES';
+ const el=document.getElementById('worldWeather');if(el)el.textContent=label;
+}
+function updateBiomeWeather(dt){
+ const zone=player.inside?null:biomeAt(player.pos.x,player.pos.z);
+ const kind=!zone?'clear':zone.id==='ice'?'snow':zone.id==='forest'?'rain':zone.id==='desert'?'dust':'clear';
+ setWeather(kind);
+ if(kind==='clear'){weatherGroup.visible=false;return;}
+ weatherGroup.visible=true;weatherGroup.position.set(player.pos.x,0,player.pos.z);
+ weatherRefresh+=dt;
+ const points=weatherPointGeometry.attributes.position;
+ for(let i=0;i<WEATHER_COUNT;i++){
+  const k=i*3;
+  if(kind==='snow'){
+   weatherPointPositions[k]+=Math.sin(clock.elapsedTime*.9+i)*dt*.42;
+   weatherPointPositions[k+1]-=dt*(1.0+(i%5)*.13);
+   weatherPointPositions[k+2]+=dt*.12;
+  }else{
+   weatherPointPositions[k]+=dt*(kind==='dust'?1.15:.35);
+   weatherPointPositions[k+1]-=dt*(kind==='dust'?.12:.7);
+   weatherPointPositions[k+2]+=dt*(kind==='dust'?.18:.12);
+  }
+  if(weatherPointPositions[k+1]<.25||Math.abs(weatherPointPositions[k])>23||Math.abs(weatherPointPositions[k+2])>23){
+   weatherPointPositions[k]=(Math.random()-.5)*42;
+   weatherPointPositions[k+1]=Math.random()*18+1;
+   weatherPointPositions[k+2]=(Math.random()-.5)*42;
+  }
+ }
+ points.needsUpdate=true;
+ const rainAttr=rainGeometry.attributes.position;
+ if(kind==='rain'){
+  for(let i=0;i<RAIN_COUNT;i++){
+   const k=i*6;
+   rainPositions[k+1]-=dt*15.5;rainPositions[k+4]-=dt*15.5;
+   rainPositions[k]+=.35*dt;rainPositions[k+3]+=.35*dt;
+   if(rainPositions[k+4]<.2){
+    const x=(Math.random()-.5)*42,y=Math.random()*18+2,z=(Math.random()-.5)*42;
+    rainPositions[k]=x;rainPositions[k+1]=y;rainPositions[k+2]=z;
+    rainPositions[k+3]=x+.12;rainPositions[k+4]=y-.72;rainPositions[k+5]=z+.08;
+   }
+  }
+  rainAttr.needsUpdate=true;
+ }
+ if(weatherRefresh>.15){weatherRefresh=0;weatherPointGeometry.computeBoundingSphere();rainGeometry.computeBoundingSphere();}
+}
+
 // ---------- Main loop ----------
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
- if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
+ if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
   updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
   for(const f of animatedFoliage){if(f.node?.falling||f.node?.hitShake>0)continue;f.group.rotation.z=Math.sin(clock.elapsedTime*.75+f.phase)*.018;f.group.rotation.x=Math.cos(clock.elapsedTime*.62+f.phase)*.012;}
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
