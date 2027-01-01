@@ -128,7 +128,7 @@
   <div id="features">
     <div class="feature">🏰 <b>Medieval European Town</b> — stone streets, timber houses aur bazaar</div>
     <div class="feature">🌲 <b>Dark Wilderness</b> — rugged hills, deep forest, iron aur gems</div><div class="feature">🏛️ <b>Museum & Animal Park</b> — unique museum interior, zoo, dogs, cats, sheep aur deer</div>
-    <div class="feature">👾 <b>Wilderness Combat</b> — unique monster damage, guard squads aur AI</div><div class="feature">🎣 <b>Pond Fishing</b> — cast, wait for a bite, reel in and earn Fish, XP aur Coins</div>
+    <div class="feature">👾 <b>Wilderness Combat</b> — unique monster damage, guard squads aur AI</div><div class="feature">🎣 <b>Pond Fishing</b> — 4 fish species, rarity tiers, timed reel-in aur Merchant fish market</div>
     <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div><div class="feature">🧰 <b>Hidden Treasures</b> — town aur teen biomes mein 7 loot chests</div><div class="feature">🌦️ <b>Biome Weather</b> — ice snowfall, forest rain aur desert dust storms</div><div class="feature">📜 <b>Expedition Journal</b> — 3 permanent milestones aur reward tracking (J key)</div><div class="feature">💬 <b>Resident Dialogue</b> — NPCs se in-game conversations aur region tips</div><div class="feature">👑 <b>Boss Battle HUD</b> — dungeon boss health, HP aur guard phase</div><div class="feature">⚙️ <b>Graphics Presets</b> — Balanced aur Performance modes for smoother play</div><div class="feature">✨ <b>Combat Feedback</b> — floating damage, defeat effects aur glowing treasure</div>
     <div class="feature">📜 <b>Town Jobs</b> — lumberjack, gardener, guard aur merchant jobs</div>
     <div class="feature">🕳️ <b>22 Boss Dungeons</b> — har cave mein guards, boss aur 10-minute respawn</div>
@@ -325,7 +325,7 @@ const clock = new THREE.Clock();
 const SAVE_KEY='r78_frontier_town_save_v2';
 let saveData=null;
 try{saveData=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){saveData=null;}
-const player={pos:new THREE.Vector3(0,0,36),yaw:0,pitch:0,health:100,maxHealth:100,xp:0,wood:0,stone:0,herbs:0,crystals:0,coins:100,kills:0,potions:2,tool:1,gear:{sword:1,axe:1,pickaxe:1},woodGathered:0,stoneMined:0,herbsGathered:0,fish:0,fishInventory:{minnow:0,trout:0,moonKoi:0,crystalCarp:0},activeJob:null,completedJobs:[],inside:false,returnPos:null,attackReady:true,invulnerable:0};
+const player={pos:new THREE.Vector3(0,0,36),yaw:0,pitch:0,health:100,maxHealth:100,xp:0,wood:0,stone:0,herbs:0,crystals:0,coins:100,kills:0,potions:2,tool:1,gear:{sword:1,axe:1,pickaxe:1},woodGathered:0,stoneMined:0,herbsGathered:0,fish:0,fishCaught:0,fishInventory:{minnow:0,trout:0,moonKoi:0,crystalCarp:0},activeJob:null,completedJobs:[],inside:false,returnPos:null,attackReady:true,invulnerable:0};
 let gameStarted=false, inventoryOpen=false, mapOpen=false, careerOpen=false, questOpen=false, dialogueOpen=false, paused=false, currentRoom='', currentDungeon=null, roomWidth=15, roomDepth=13, currentCareerNPC=null, currentJobDef=null;
 const keys={};
 const MOVE_SPEED=8.2, SPRINT_SPEED=15.8;
@@ -1860,22 +1860,22 @@ function updateMaps(dt){
 }
 
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';toastTimer=2.4;}
-let fishingOpen=false,fishingActive=false,fishingBite=false,fishingClock=0,fishingMessage='';
+let fishingOpen=false,fishingActive=false,fishingBite=false,fishingClock=0,fishingBiteClock=0,fishingUiClock=0,fishingMessage='';
 const playerFishingBobber=new THREE.Group();playerFishingBobber.visible=false;world.add(playerFishingBobber);
 sphere(playerFishingBobber,.17,8,mat('playerFishingBobberOrange',0xff795b,.5),0,0,0,.72,1.15,.72);
 cylinder(playerFishingBobber,.045,.045,.24,7,whiteMat,0,-.13,0);
 function updateFishingPanel(){
- $('fishingText').textContent=fishingBite?'BITE! Bobber neeche gaya — abhi reel in karo!':(fishingActive?'Line paani mein hai. Bobber ko dhyan se dekho...':(fishingMessage||'Cast your line and wait for a fish to bite.'));
+ $('fishingText').textContent=fishingBite?'BITE! Reel in within '+fishingBiteClock.toFixed(1)+' seconds!':(fishingActive?'Line paani mein hai. Bobber ko dhyan se dekho...':(fishingMessage||'Cast your line and wait for a fish to bite.'));
  $('fishingAction').textContent=fishingBite?'REEL IN!':(fishingActive?'WAIT FOR BITE':'CAST LINE');
  $('fishingAction').disabled=fishingActive&&!fishingBite;
 }
 function openFishingPanel(){
- fishingOpen=true;fishingActive=false;fishingBite=false;fishingClock=0;fishingMessage='Cast your line and wait for a fish to bite.';
+ fishingOpen=true;fishingActive=false;fishingBite=false;fishingClock=0;fishingBiteClock=0;fishingUiClock=0;fishingMessage='Cast your line and wait for a fish to bite.';
  $('fishingPanel').style.display='block';playerFishingBobber.visible=false;updateFishingPanel();
  if(document.pointerLockElement)document.exitPointerLock?.();
 }
 function closeFishingPanel(){
- fishingOpen=false;fishingActive=false;fishingBite=false;fishingClock=0;playerFishingBobber.visible=false;
+ fishingOpen=false;fishingActive=false;fishingBite=false;fishingClock=0;fishingBiteClock=0;fishingUiClock=0;playerFishingBobber.visible=false;
  $('fishingPanel').style.display='none';
 }
 function castFishingLine(){
@@ -1892,18 +1892,25 @@ const fishCatalog=[
 ];
 function reelFishingLine(){
  if(!fishingOpen||!fishingBite)return;
- fishingBite=false;fishingActive=false;fishingClock=0;playerFishingBobber.visible=false;
+ fishingBite=false;fishingActive=false;fishingClock=0;fishingBiteClock=0;playerFishingBobber.visible=false;
  const roll=Math.random(),caught=fishCatalog.find(f=>roll<f.chance)||fishCatalog[fishCatalog.length-1];
  const amount=Math.random()<.1?2:1;
  player.fishInventory[caught.id]=(player.fishInventory[caught.id]||0)+amount;
- player.fish=(player.fish||0)+amount;player.xp+=caught.xp*amount;
+ player.fish=(player.fish||0)+amount;player.fishCaught=(player.fishCaught||0)+amount;player.xp+=caught.xp*amount;
  fishingMessage='Catch: '+caught.name+' · '+caught.rarity+' · '+amount+' fish · +'+caught.xp*amount+' XP. Merchant ke paas bech sakte ho.';
- playGameSfx('reward');updateUI();dirtySave=true;saveGame();toast(caught.rarity+' CATCH: '+caught.name+'!');updateFishingPanel();
+ playGameSfx('reward');checkExpeditionMilestones();updateUI();dirtySave=true;saveGame();toast(caught.rarity+' CATCH: '+caught.name+'!');updateFishingPanel();
 }
 function updateFishing(dt){
- if(!fishingOpen||!fishingActive||fishingBite)return;
+ if(!fishingOpen)return;
+ if(fishingBite){
+  fishingBiteClock-=dt;fishingUiClock+=dt;
+  if(fishingBiteClock<=0){fishingBite=false;playerFishingBobber.visible=false;fishingMessage='Fish escaped! Agli bite par jaldi reel in karna.';toast('Fish escaped — bite window miss ho gayi.');updateFishingPanel();return;}
+  if(fishingUiClock>.12){fishingUiClock=0;$('fishingText').textContent='BITE! Reel in now — '+fishingBiteClock.toFixed(1)+'s left!';$('fishingAction').textContent='REEL IN!';}
+  return;
+ }
+ if(!fishingActive)return;
  fishingClock-=dt;playerFishingBobber.position.y=.52+Math.sin(clock.elapsedTime*3.4)*.035;
- if(fishingClock<=0){fishingActive=false;fishingBite=true;playerFishingBobber.position.y=.23;playGameSfx('pickup');toast('Fish bite! Reel in!');updateFishingPanel();}
+ if(fishingClock<=0){fishingActive=false;fishingBite=true;fishingBiteClock=2.8;fishingUiClock=0;playerFishingBobber.position.y=.23;playGameSfx('pickup');toast('Fish bite! Reel in within 2.8 seconds!');updateFishingPanel();}
 }
 $('fishingAction').addEventListener('click',()=>{if(fishingBite)reelFishingLine();else if(!fishingActive)castFishingLine();});
 $('fishingClose').addEventListener('click',closeFishingPanel);
@@ -1955,9 +1962,10 @@ function updateCombatFloaters(dt){
 const expeditionGoals=[
  {id:'pathfinder',name:'Pathfinder',desc:'Ice, Desert aur Forest — teeno biomes visit karo.',target:3,reward:{coins:120,xp:60},label:'120 Coins · 60 XP'},
  {id:'treasure',name:'Treasure Hunter',desc:'World ke saare 7 hidden chests kholo.',target:7,reward:{coins:180,xp:75,gems:2},label:'180 Coins · 75 XP · 2 Gems'},
- {id:'bosses',name:'Boss Slayer',desc:'Kisi bhi 3 dungeon bosses ko defeat karo.',target:3,reward:{coins:250,xp:110,crystals:1},label:'250 Coins · 110 XP · 1 Crystal'}
+ {id:'bosses',name:'Boss Slayer',desc:'Kisi bhi 3 dungeon bosses ko defeat karo.',target:3,reward:{coins:250,xp:110,crystals:1},label:'250 Coins · 110 XP · 1 Crystal'},
+ {id:'angler',name:'Master Angler',desc:'Pond se total 12 fish catch karo. Bechne ke baad bhi progress count rahegi.',target:12,reward:{coins:150,xp:80,gems:1},label:'150 Coins · 80 XP · 1 Gem'}
 ];
-function expeditionProgress(goal){if(goal.id==='pathfinder')return discoveredBiomes.size;if(goal.id==='treasure')return treasureChests.filter(chest=>chest.opened).length;return defeatedBosses.size;}
+function expeditionProgress(goal){if(goal.id==='pathfinder')return discoveredBiomes.size;if(goal.id==='treasure')return treasureChests.filter(chest=>chest.opened).length;if(goal.id==='angler')return player.fishCaught||0;return defeatedBosses.size;}
 function renderQuestJournal(){
  if(!questOpen)return;
  const active=player.activeJob,job=active&&jobDefs[active.id];let html='';
@@ -1984,7 +1992,7 @@ function selectTool(n){player.tool=n;updateHeldTool();updateUI();dirtySave=true;
 function saveGame(){
  if(!gameStarted)return;
  const pos=player.inside&&player.returnPos?player.returnPos:player.pos;
- const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,fish:player.fish||0,fishInventory:player.fishInventory,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),discoveredBiomes:[...discoveredBiomes],defeatedBosses:[...defeatedBosses],claimedMilestones:[...claimedMilestones],harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
+ const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,fish:player.fish||0,fishCaught:player.fishCaught||0,fishInventory:player.fishInventory,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),discoveredBiomes:[...discoveredBiomes],defeatedBosses:[...defeatedBosses],claimedMilestones:[...claimedMilestones],harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));$('saveStatus').textContent='● Progress saved';dirtySave=false;}catch(e){$('saveStatus').textContent='● Save unavailable';}
 }
 function restoreGame(){if(!saveData)return;
@@ -1992,7 +2000,7 @@ function restoreGame(){if(!saveData)return;
  // Older Prototype 09 saves may contain a position inside a rotated house collision box.
  if(wallCollision(player.pos.x,player.pos.z))player.pos.copy(findSafeOutsidePosition(player.pos));
  player.yaw=Number(saveData.yaw)||0;player.health=THREE.MathUtils.clamp(Number(saveData.health)||100,1,100);player.xp=Math.max(0,Number(saveData.xp)||0);player.wood=Math.max(0,Number(saveData.wood)||0);player.stone=Math.max(0,Number(saveData.stone)||0);player.iron=Math.max(0,Number(saveData.iron)||0);player.gems=Math.max(0,Number(saveData.gems)||0);player.herbs=Math.max(0,Number(saveData.herbs)||0);player.crystals=Math.max(0,Number(saveData.crystals)||0);player.coins=Math.max(0,Number(saveData.coins??100)||0);player.kills=Math.max(0,Number(saveData.kills)||0);player.potions=Math.max(0,Number(saveData.potions)||0);player.tool=THREE.MathUtils.clamp(Number(saveData.tool)||1,1,3);
- player.gear={sword:1,axe:1,pickaxe:1,...(saveData.gear||{})};player.woodGathered=Math.max(0,Number(saveData.woodGathered)||0);player.stoneMined=Math.max(0,Number(saveData.stoneMined)||0);player.herbsGathered=Math.max(0,Number(saveData.herbsGathered)||0);player.fishInventory={minnow:0,trout:0,moonKoi:0,crystalCarp:0,...(saveData.fishInventory||{})};if(!saveData.fishInventory)player.fishInventory.minnow=Math.max(0,Number(saveData.fish)||0);player.fish=Object.values(player.fishInventory).reduce((sum,n)=>sum+Math.max(0,Number(n)||0),0);player.activeJob=saveData.activeJob||null;player.completedJobs=Array.isArray(saveData.completedJobs)?saveData.completedJobs:[];
+ player.gear={sword:1,axe:1,pickaxe:1,...(saveData.gear||{})};player.woodGathered=Math.max(0,Number(saveData.woodGathered)||0);player.stoneMined=Math.max(0,Number(saveData.stoneMined)||0);player.herbsGathered=Math.max(0,Number(saveData.herbsGathered)||0);player.fishInventory={minnow:0,trout:0,moonKoi:0,crystalCarp:0,...(saveData.fishInventory||{})};if(!saveData.fishInventory)player.fishInventory.minnow=Math.max(0,Number(saveData.fish)||0);player.fish=Object.values(player.fishInventory).reduce((sum,n)=>sum+Math.max(0,Number(n)||0),0);player.fishCaught=Math.max(0,Number(saveData.fishCaught)||0);player.activeJob=saveData.activeJob||null;player.completedJobs=Array.isArray(saveData.completedJobs)?saveData.completedJobs:[];
  for(const chest of treasureChests){if(Array.isArray(saveData.openedChests)&&saveData.openedChests.includes(chest.id)){chest.opened=true;chest.lidPivot.rotation.x=-1.08;chest.gem.visible=false;chest.aura.visible=false;}}
  updateHeldTool();updateUI();toast('Saved world restored. Welcome back!');}
 
