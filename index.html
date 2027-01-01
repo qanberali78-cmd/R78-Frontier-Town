@@ -403,9 +403,11 @@ function isGateGap(mid){
   return (mid.z < -73 && Math.abs(mid.x)<11.5) || (mid.z > 73 && Math.abs(mid.x)<11.5) ||
          (mid.x > 73 && Math.abs(mid.z)<11.5);
 }
+// Keep a wider clear opening around the East Gate and the nearby house passage.
+function isEastGateHouseGap(mid){return mid.x>68&&Math.abs(mid.z)<43;}
 for(let i=0;i<n;i++){
   const a=wallPts[i], b=wallPts[(i+1)%n], mid=new THREE.Vector3().addVectors(a,b).multiplyScalar(.5);
-  if(isGateGap(mid)) continue;
+  if(isGateGap(mid)||isEastGateHouseGap(mid)) continue;
   const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz);
   box(world,1.9,6.4,len+1.1,stoneMat,mid.x,3.2,mid.z,{ry:yaw});
   box(world,2.02,.42,len+1.2,darkStone,mid.x,6.42,mid.z,{ry:yaw});
