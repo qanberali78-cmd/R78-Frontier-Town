@@ -1860,9 +1860,9 @@ function updateMaps(dt){
 
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';toastTimer=2.4;}
 let fishingOpen=false,fishingActive=false,fishingBite=false,fishingClock=0,fishingMessage='';
-const fishingBobber=new THREE.Group();fishingBobber.visible=false;world.add(fishingBobber);
-sphere(fishingBobber,.17,8,mat('fishingBobberOrange',0xff795b,.5),0,0,0,.72,1.15,.72);
-cylinder(fishingBobber,.045,.045,.24,7,whiteMat,0,-.13,0);
+const playerFishingBobber=new THREE.Group();playerFishingBobber.visible=false;world.add(playerFishingBobber);
+sphere(playerFishingBobber,.17,8,mat('playerFishingBobberOrange',0xff795b,.5),0,0,0,.72,1.15,.72);
+cylinder(playerFishingBobber,.045,.045,.24,7,whiteMat,0,-.13,0);
 function updateFishingPanel(){
  $('fishingText').textContent=fishingBite?'BITE! Bobber neeche gaya — abhi reel in karo!':(fishingActive?'Line paani mein hai. Bobber ko dhyan se dekho...':(fishingMessage||'Cast your line and wait for a fish to bite.'));
  $('fishingAction').textContent=fishingBite?'REEL IN!':(fishingActive?'WAIT FOR BITE':'CAST LINE');
@@ -1870,30 +1870,30 @@ function updateFishingPanel(){
 }
 function openFishingPanel(){
  fishingOpen=true;fishingActive=false;fishingBite=false;fishingClock=0;fishingMessage='Cast your line and wait for a fish to bite.';
- $('fishingPanel').style.display='block';fishingBobber.visible=false;updateFishingPanel();
+ $('fishingPanel').style.display='block';playerFishingBobber.visible=false;updateFishingPanel();
  if(document.pointerLockElement)document.exitPointerLock?.();
 }
 function closeFishingPanel(){
- fishingOpen=false;fishingActive=false;fishingBite=false;fishingClock=0;fishingBobber.visible=false;
+ fishingOpen=false;fishingActive=false;fishingBite=false;fishingClock=0;playerFishingBobber.visible=false;
  $('fishingPanel').style.display='none';
 }
 function castFishingLine(){
  if(!fishingOpen||fishingActive||fishingBite)return;
  fishingActive=true;fishingClock=2.8+Math.random()*3.2;
- fishingBobber.position.set(43+(Math.random()-.5)*5,.52,-29.5+(Math.random()-.5)*4);
- fishingBobber.visible=true;updateFishingPanel();playGameSfx('pickup');
+ playerFishingBobber.position.set(43+(Math.random()-.5)*5,.52,-29.5+(Math.random()-.5)*4);
+ playerFishingBobber.visible=true;updateFishingPanel();playGameSfx('pickup');
 }
 function reelFishingLine(){
  if(!fishingOpen||!fishingBite)return;
- fishingBite=false;fishingActive=false;fishingClock=0;fishingBobber.visible=false;
+ fishingBite=false;fishingActive=false;fishingClock=0;playerFishingBobber.visible=false;
  const amount=Math.random()<.16?2:1;player.fish=(player.fish||0)+amount;player.xp+=amount*5;player.coins+=amount*4;
  fishingMessage='Catch successful! +'+amount+' Fish · +'+amount*5+' XP · +'+amount*4+' Coins. Dobara cast kar sakte ho.';
  playGameSfx('reward');updateUI();dirtySave=true;saveGame();toast('Fish caught! +'+amount+' Fish');updateFishingPanel();
 }
 function updateFishing(dt){
  if(!fishingOpen||!fishingActive||fishingBite)return;
- fishingClock-=dt;fishingBobber.position.y=.52+Math.sin(clock.elapsedTime*3.4)*.035;
- if(fishingClock<=0){fishingActive=false;fishingBite=true;fishingBobber.position.y=.23;playGameSfx('pickup');toast('Fish bite! Reel in!');updateFishingPanel();}
+ fishingClock-=dt;playerFishingBobber.position.y=.52+Math.sin(clock.elapsedTime*3.4)*.035;
+ if(fishingClock<=0){fishingActive=false;fishingBite=true;playerFishingBobber.position.y=.23;playGameSfx('pickup');toast('Fish bite! Reel in!');updateFishingPanel();}
 }
 $('fishingAction').addEventListener('click',()=>{if(fishingBite)reelFishingLine();else if(!fishingActive)castFishingLine();});
 $('fishingClose').addEventListener('click',closeFishingPanel);
