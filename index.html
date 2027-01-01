@@ -650,7 +650,8 @@ function buildHouse(name,x,z,size=1,type='house'){
   const owner=ownerBook[name]||'Town Resident';const signText=type==='hall'?`TOWN HALL · ${owner.toUpperCase()}`:(type==='museum'?`MUSEUM · ${owner.toUpperCase()}`:`${name.toUpperCase()} · ${owner.toUpperCase()}`);
   const nameTex=makeLabelTexture(signText,'#ffe6aa');const namePlate=new THREE.Mesh(new THREE.PlaneGeometry(2.35*size,.56*size),new THREE.MeshBasicMaterial({map:nameTex,transparent:false}));namePlate.position.set(-w*.65,1.75*size,d/2+1.112*size);house.add(namePlate);
   const facing=type==='hall'?0:(index%4)*Math.PI/2;house.rotation.y=facing;const front=d/2+1.2*size;const door={name,type,owner,x:x+Math.sin(facing)*front,z:z+Math.cos(facing)*front,centerX:x,centerZ:z,facing,front,room:type==='hall'?'hall':(type==='museum'?'museum':'house'),size,pivot:doorPivot,open:false,opening:0};doors.push(door);
-  buildingColliders.push({x,z,halfW:w/2+.58,halfD:d/2+.58,name});
+  const quarterTurn=Math.abs(Math.sin(facing))>.5;
+  buildingColliders.push({x,z,halfW:(quarterTurn?d:w)/2+.78,halfD:(quarterTurn?w:d)/2+.78,name});
   markShadows(house,true);
   return door;
 }
