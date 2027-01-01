@@ -180,7 +180,7 @@
   <div id="mapModal"><div id="mapCard" class="panel">
     <div id="mapTitleRow"><span>🗺️ FRONTIER WORLD MAP</span><button id="mapClose">CLOSE · M</button></div>
     <canvas id="bigMap" width="720" height="720"></canvas>
-    <div id="mapLegend">🔵 You · 🟢 Townspeople · 🐾 Animals · 🔷 Waystones · 🟣 Dungeons · ⭐ Treasure · ❄️ Ice · 🏜️ Desert · 🌲 Forest · 🏰 Three town gates</div>
+    <div id="mapLegend">🔵 You · 🟢 Townspeople · 🐾 Animals · ✦ Landmarks · 🔷 Waystones · 🟣 Dungeons · ⭐ Treasure · ❄️ Ice · 🏜️ Desert · 🌲 Forest · 🏰 Three town gates</div>
   </div></div>
   <div id="inventory" class="panel"><h2>🎒 Inventory</h2><p>Resources, currency aur upgraded gear.</p><div class="invGrid">
     <div class="invItem">🪵 Wood <strong id="invWood">0</strong></div><div class="invItem">🪨 Stone <strong id="invStone">0</strong></div><div class="invItem">⛓️ Iron <strong id="invIron">0</strong></div><div class="invItem">💠 Gems <strong id="invGems">0</strong></div>
@@ -2456,7 +2456,8 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
   windmill.hub.rotation.z+=dt*1.05;
   saveClock+=dt;if(saveClock>4){saveClock=0;saveGame();}
-  if(!player.inside&&player.pos.x>30&&player.pos.x<58&&player.pos.z>-65&&player.pos.z<-18)setLocation('Waterfall Ravine');else if(!player.inside&&insideTown(player.pos.x,player.pos.z))setLocation('Frontier Town');else if(player.inside)setLocation(currentRoom==='dungeon'?'Dungeon Interior':(currentRoom==='hall'?'Town Hall Interior':'House Interior'));else{const zone=biomeAt(player.pos.x,player.pos.z);setLocation(zone?zone.name:'Frontier Wilderness');}
+  const nearbyLandmark=!player.inside?biomeLandmarks.find(lm=>Math.hypot(player.pos.x-lm.x,player.pos.z-lm.z)<45):null;
+  if(nearbyLandmark)setLocation(nearbyLandmark.name);else if(!player.inside&&player.pos.x>30&&player.pos.x<58&&player.pos.z>-65&&player.pos.z<-18)setLocation('Waterfall Ravine');else if(!player.inside&&insideTown(player.pos.x,player.pos.z))setLocation('Frontier Town');else if(player.inside)setLocation(currentRoom==='dungeon'?'Dungeon Interior':(currentRoom==='hall'?'Town Hall Interior':'House Interior'));else{const zone=biomeAt(player.pos.x,player.pos.z);setLocation(zone?zone.name:'Frontier Wilderness');}
  }
  composer.render();
 }
