@@ -345,6 +345,7 @@ const MOVE_SPEED=8.2, SPRINT_SPEED=15.8;
 const colliders=[]; const buildingColliders=[]; const solidCircles=[]; const doors=[]; const gateObjects=[]; const resourceNodes=[]; const treasureChests=[]; const waystones=[]; const biomeLandmarks=[]; const monsters=[]; const waterfallBits=[]; const dungeonPoints=[]; const townspeople=[]; const animals=[]; const animatedFoliage=[];
 const savedHarvested=new Set(saveData?.harvested||[]);const savedOpenedChests=new Set(saveData?.openedChests||[]);
 const discoveredBiomes=new Set(Array.isArray(saveData?.discoveredBiomes)?saveData.discoveredBiomes:[]);
+const discoveredLandmarks=new Set(Array.isArray(saveData?.discoveredLandmarks)?saveData.discoveredLandmarks:[]);
 const defeatedBosses=new Set(Array.isArray(saveData?.defeatedBosses)?saveData.defeatedBosses:(saveData?.defeated||[]).filter(id=>String(id).startsWith('dungeon-boss:')));
 const claimedMilestones=new Set(Array.isArray(saveData?.claimedMilestones)?saveData.claimedMilestones:[]);const activatedWaystones=new Set(Array.isArray(saveData?.activatedWaystones)?saveData.activatedWaystones:[]);
 const savedResourceRespawns=new Map((Array.isArray(saveData?.resourceRespawns)?saveData.resourceRespawns:[]).filter(v=>v&&v.id).map(v=>[v.id,Number(v.at)||0]));
@@ -2046,9 +2047,10 @@ const expeditionGoals=[
  {id:'treasure',name:'Treasure Hunter',desc:'World ke saare 7 hidden chests kholo.',target:7,reward:{coins:180,xp:75,gems:2},label:'180 Coins · 75 XP · 2 Gems'},
  {id:'bosses',name:'Boss Slayer',desc:'Kisi bhi 3 dungeon bosses ko defeat karo.',target:3,reward:{coins:250,xp:110,crystals:1},label:'250 Coins · 110 XP · 1 Crystal'},
  {id:'angler',name:'Master Angler',desc:'Pond se total 12 fish catch karo. Bechne ke baad bhi progress count rahegi.',target:12,reward:{coins:150,xp:80,gems:1},label:'150 Coins · 80 XP · 1 Gem'},
-  {id:'wayfarer',name:'Wayfarer',desc:'Town aur teenon biomes ke 4 Ancient Waystones activate karo.',target:4,reward:{coins:200,xp:90,gems:1},label:'200 Coins · 90 XP · 1 Gem'}
+  {id:'wayfarer',name:'Wayfarer',desc:'Town aur teenon biomes ke 4 Ancient Waystones activate karo.',target:4,reward:{coins:200,xp:90,gems:1},label:'200 Coins · 90 XP · 1 Gem'},
+  {id:'cartographer',name:'Landmark Explorer',desc:'Ice Crystal Spire, Sun Temple aur Elderwood Tree discover karo.',target:3,reward:{coins:150,xp:80,gems:1},label:'150 Coins · 80 XP · 1 Gem'}
 ];
-function expeditionProgress(goal){if(goal.id==='pathfinder')return discoveredBiomes.size;if(goal.id==='treasure')return treasureChests.filter(chest=>chest.opened).length;if(goal.id==='angler')return player.fishCaught||0;if(goal.id==='wayfarer')return activatedWaystones.size;return defeatedBosses.size;}
+function expeditionProgress(goal){if(goal.id==='pathfinder')return discoveredBiomes.size;if(goal.id==='treasure')return treasureChests.filter(chest=>chest.opened).length;if(goal.id==='angler')return player.fishCaught||0;if(goal.id==='wayfarer')return activatedWaystones.size;if(goal.id==='cartographer')return discoveredLandmarks.size;return defeatedBosses.size;}
 function renderQuestJournal(){
  if(!questOpen)return;
  const active=player.activeJob,job=active&&jobDefs[active.id];let html='';
@@ -2059,6 +2061,14 @@ function renderQuestJournal(){
 }
 function checkExpeditionMilestones(){let paid=[];for(const goal of expeditionGoals){if(claimedMilestones.has(goal.id)||expeditionProgress(goal)<goal.target)continue;claimedMilestones.add(goal.id);player.coins+=goal.reward.coins;player.xp+=goal.reward.xp;player.gems=(player.gems||0)+(goal.reward.gems||0);player.crystals=(player.crystals||0)+(goal.reward.crystals||0);paid.push(goal.name);}if(paid.length){updateUI();dirtySave=true;saveGame();toast('Milestone complete: '+paid.join(', ')+'! Rewards added.');renderQuestJournal();}}
 function recordBiomeDiscovery(){if(player.inside)return;const zone=biomeAt(player.pos.x,player.pos.z);if(!zone||discoveredBiomes.has(zone.id))return;discoveredBiomes.add(zone.id);toast('New region discovered: '+zone.name+'!');checkExpeditionMilestones();dirtySave=true;saveGame();renderQuestJournal();}
+function recordLandmarkDiscovery(){
+ if(player.inside)return;
+ for(const lm of biomeLandmarks){
+  if(discoveredLandmarks.has(lm.id)||Math.hypot(player.pos.x-lm.x,player.pos.z-lm.z)>28)continue;
+  discoveredLandmarks.add(lm.id);player.coins+=40;player.xp+=30;playGameSfx('reward');
+  toast(lm.name+' discovered! +40 Coins · +30 XP');checkExpeditionMilestones();updateUI();dirtySave=true;saveGame();renderQuestJournal();
+ }
+}
 function toggleQuestJournal(force){if(fishingOpen)closeFishingPanel();if(dialogueOpen)closeDialogue();const next=typeof force==='boolean'?force:!questOpen;if(next&&inventoryOpen)return;questOpen=next;$('questJournal').style.display=questOpen?'block':'none';if(questOpen){if(careerOpen)closeCareer();if(mapOpen){mapOpen=false;$('mapModal').style.display='none';}renderQuestJournal();if(document.pointerLockElement)document.exitPointerLock?.();}}
 $('questToggle').addEventListener('click',()=>toggleQuestJournal());$('questClose').addEventListener('click',()=>toggleQuestJournal(false));
 function updateUI(){
@@ -2075,7 +2085,7 @@ function selectTool(n){player.tool=n;updateHeldTool();updateUI();dirtySave=true;
 function saveGame(){
  if(!gameStarted)return;
  const pos=player.inside&&player.returnPos?player.returnPos:player.pos;
- const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,fish:player.fish||0,fishCaught:player.fishCaught||0,fishInventory:player.fishInventory,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),discoveredBiomes:[...discoveredBiomes],defeatedBosses:[...defeatedBosses],claimedMilestones:[...claimedMilestones],activatedWaystones:[...activatedWaystones],harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
+ const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,fish:player.fish||0,fishCaught:player.fishCaught||0,fishInventory:player.fishInventory,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),discoveredBiomes:[...discoveredBiomes],defeatedBosses:[...defeatedBosses],claimedMilestones:[...claimedMilestones],activatedWaystones:[...activatedWaystones],discoveredLandmarks:[...discoveredLandmarks],harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));$('saveStatus').textContent='● Progress saved';dirtySave=false;}catch(e){$('saveStatus').textContent='● Save unavailable';}
 }
 function restoreGame(){if(!saveData)return;
@@ -2440,7 +2450,7 @@ function updateBiomeWeather(dt){
 
 // ---------- Main loop ----------
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
- if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateFishing(dt);updateBossHud(dt);recordBiomeDiscovery();updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
+ if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateFishing(dt);updateBossHud(dt);recordBiomeDiscovery();recordLandmarkDiscovery();updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
   updateCombatFloaters(dt);updateWaystones(dt);updateBiomeLandmarks(dt);updateTreasureChests(dt);updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
   for(const f of animatedFoliage){if(f.node?.falling||f.node?.hitShake>0)continue;f.group.rotation.z=Math.sin(clock.elapsedTime*.75+f.phase)*.018;f.group.rotation.x=Math.cos(clock.elapsedTime*.62+f.phase)*.012;}
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
