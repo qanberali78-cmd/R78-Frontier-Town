@@ -768,9 +768,11 @@ function buildTreasureChest(id,x,z,tier='rare'){
  box(g,.25,.28,.1,goldMat,0,.58,-.62);
  const gemColor=tier==='epic'?0x66e8f2:(tier==='rare'?0x9b8aff:0xffd36b);
  const gem=sphere(g,.2,8,mat('treasureGem_'+tier,gemColor,.22,{emissive:gemColor,emissiveIntensity:.55}),0,.98,0,1,1.1,.7);
+ const auraMat=new THREE.MeshStandardMaterial({color:gemColor,roughness:.3,metalness:.35,emissive:gemColor,emissiveIntensity:.42,transparent:true,opacity:.58});
+ const aura=new THREE.Mesh(new THREE.TorusGeometry(.39,.026,5,18),auraMat);aura.rotation.x=Math.PI/2;aura.position.set(0,1.02,0);g.add(aura);
  const rewards=tier==='epic'?{coins:180,xp:80,gems:2,crystals:1}:(tier==='rare'?{coins:110,xp:45,gems:1,crystals:0}:{coins:65,xp:25,gems:0,crystals:0});
- const opened=savedOpenedChests.has(id);if(opened){lidPivot.rotation.x=-1.08;gem.visible=false;}
- const chest={id,x,z,tier,rewards,group:g,lidPivot,gem,opened};treasureChests.push(chest);markShadows(g,false);return chest;
+ const opened=savedOpenedChests.has(id);if(opened){lidPivot.rotation.x=-1.08;gem.visible=false;aura.visible=false;}
+ const chest={id,x,z,tier,rewards,group:g,lidPivot,gem,aura,opened,phase:Math.random()*6.28};treasureChests.push(chest);markShadows(g,false);return chest;
 }
 buildTreasureChest('town-cache',-9,-27,'common');
 buildTreasureChest('ice-cache',-54,-280,'rare');
@@ -1800,6 +1802,17 @@ function drawLocalRadar(canvas){
 function toggleMap(force){if(dialogueOpen)closeDialogue();if(questOpen)toggleQuestJournal(false);mapOpen=typeof force==='boolean'?force:!mapOpen;$('mapModal').style.display=mapOpen?'flex':'none';if(mapOpen){drawWorldMap(bigMap);if(document.pointerLockElement)document.exitPointerLock?.();if(careerOpen)closeCareer();}}
 $('mapWrap').addEventListener('click',()=>toggleMap(true));$('mapExpand').addEventListener('click',e=>{e.stopPropagation();toggleMap(true);});$('mapClose').addEventListener('click',()=>toggleMap(false));$('mapModal').addEventListener('click',e=>{if(e.target===$('mapModal'))toggleMap(false);});
 let bossHudClock=0;
+function updateTreasureChests(dt){
+ for(const chest of treasureChests){
+  if(chest.opened)continue;
+  const pulse=1+Math.sin(clock.elapsedTime*2.7+chest.phase)*.11;
+  chest.gem.rotation.y+=dt*1.35;chest.gem.rotation.x=Math.sin(clock.elapsedTime*1.4+chest.phase)*.13;
+  chest.gem.scale.set(pulse,pulse,pulse);
+  chest.aura.rotation.z+=dt*.42;
+  chest.aura.material.opacity=.38+Math.sin(clock.elapsedTime*2.7+chest.phase)*.2;
+  chest.aura.scale.setScalar(1+Math.sin(clock.elapsedTime*2.7+chest.phase)*.08);
+ }
+}
 function updateBossHud(dt){
  bossHudClock+=dt;if(bossHudClock<.12)return;bossHudClock=0;
  const hud=$('bossHud');
@@ -1912,7 +1925,7 @@ function restoreGame(){if(!saveData)return;
  if(wallCollision(player.pos.x,player.pos.z))player.pos.copy(findSafeOutsidePosition(player.pos));
  player.yaw=Number(saveData.yaw)||0;player.health=THREE.MathUtils.clamp(Number(saveData.health)||100,1,100);player.xp=Math.max(0,Number(saveData.xp)||0);player.wood=Math.max(0,Number(saveData.wood)||0);player.stone=Math.max(0,Number(saveData.stone)||0);player.iron=Math.max(0,Number(saveData.iron)||0);player.gems=Math.max(0,Number(saveData.gems)||0);player.herbs=Math.max(0,Number(saveData.herbs)||0);player.crystals=Math.max(0,Number(saveData.crystals)||0);player.coins=Math.max(0,Number(saveData.coins??100)||0);player.kills=Math.max(0,Number(saveData.kills)||0);player.potions=Math.max(0,Number(saveData.potions)||0);player.tool=THREE.MathUtils.clamp(Number(saveData.tool)||1,1,3);
  player.gear={sword:1,axe:1,pickaxe:1,...(saveData.gear||{})};player.woodGathered=Math.max(0,Number(saveData.woodGathered)||0);player.stoneMined=Math.max(0,Number(saveData.stoneMined)||0);player.herbsGathered=Math.max(0,Number(saveData.herbsGathered)||0);player.activeJob=saveData.activeJob||null;player.completedJobs=Array.isArray(saveData.completedJobs)?saveData.completedJobs:[];
- for(const chest of treasureChests){if(Array.isArray(saveData.openedChests)&&saveData.openedChests.includes(chest.id)){chest.opened=true;chest.lidPivot.rotation.x=-1.08;chest.gem.visible=false;}}
+ for(const chest of treasureChests){if(Array.isArray(saveData.openedChests)&&saveData.openedChests.includes(chest.id)){chest.opened=true;chest.lidPivot.rotation.x=-1.08;chest.gem.visible=false;chest.aura.visible=false;}}
  updateHeldTool();updateUI();toast('Saved world restored. Welcome back!');}
 
 const jobDefs={
@@ -1995,7 +2008,7 @@ function interact(){
  if(t.kind==='gate'){playGameSfx('door');t.obj.open=!t.obj.open;t.obj.anim=.001;toast(t.obj.label+(t.obj.open?' opening...':' closing...'));dirtySave=true;saveGame();return;}
  if(t.kind==='lake'){toast('Lake mein swimming shuru! WASD se tair sakte ho.');return;}
  if(t.kind==='chest'){
-  const chest=t.obj;chest.opened=true;chest.lidPivot.rotation.x=-1.08;chest.gem.visible=false;
+  const chest=t.obj;chest.opened=true;chest.lidPivot.rotation.x=-1.08;chest.gem.visible=false;chest.aura.visible=false;
   player.coins+=chest.rewards.coins;player.xp+=chest.rewards.xp;player.gems+=chest.rewards.gems;player.crystals+=chest.rewards.crystals;
   playGameSfx('reward');checkExpeditionMilestones();updateUI();dirtySave=true;saveGame();
   toast('Treasure found! +'+chest.rewards.coins+' Coins · +'+chest.rewards.xp+' XP'+(chest.rewards.gems?' · +'+chest.rewards.gems+' Gems':'')+(chest.rewards.crystals?' · +'+chest.rewards.crystals+' Crystal':''));
@@ -2252,7 +2265,7 @@ function updateBiomeWeather(dt){
 // ---------- Main loop ----------
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateBossHud(dt);recordBiomeDiscovery();updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
-  updateCombatFloaters(dt);updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
+  updateCombatFloaters(dt);updateTreasureChests(dt);updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
   for(const f of animatedFoliage){if(f.node?.falling||f.node?.hitShake>0)continue;f.group.rotation.z=Math.sin(clock.elapsedTime*.75+f.phase)*.018;f.group.rotation.x=Math.cos(clock.elapsedTime*.62+f.phase)*.012;}
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
   windmill.hub.rotation.z+=dt*1.05;
