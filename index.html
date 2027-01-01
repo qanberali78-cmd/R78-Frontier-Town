@@ -342,7 +342,7 @@ const player={pos:new THREE.Vector3(0,0,36),yaw:0,pitch:0,health:100,maxHealth:1
 let gameStarted=false, inventoryOpen=false, mapOpen=false, careerOpen=false, questOpen=false, dialogueOpen=false, waystoneOpen=false, paused=false, currentRoom='', currentDungeon=null, roomWidth=15, roomDepth=13, currentCareerNPC=null, currentJobDef=null;
 const keys={};
 const MOVE_SPEED=8.2, SPRINT_SPEED=15.8;
-const colliders=[]; const buildingColliders=[]; const solidCircles=[]; const doors=[]; const gateObjects=[]; const resourceNodes=[]; const treasureChests=[]; const waystones=[]; const monsters=[]; const waterfallBits=[]; const dungeonPoints=[]; const townspeople=[]; const animals=[]; const animatedFoliage=[];
+const colliders=[]; const buildingColliders=[]; const solidCircles=[]; const doors=[]; const gateObjects=[]; const resourceNodes=[]; const treasureChests=[]; const waystones=[]; const biomeLandmarks=[]; const monsters=[]; const waterfallBits=[]; const dungeonPoints=[]; const townspeople=[]; const animals=[]; const animatedFoliage=[];
 const savedHarvested=new Set(saveData?.harvested||[]);const savedOpenedChests=new Set(saveData?.openedChests||[]);
 const discoveredBiomes=new Set(Array.isArray(saveData?.discoveredBiomes)?saveData.discoveredBiomes:[]);
 const defeatedBosses=new Set(Array.isArray(saveData?.defeatedBosses)?saveData.defeatedBosses:(saveData?.defeated||[]).filter(id=>String(id).startsWith('dungeon-boss:')));
@@ -820,6 +820,44 @@ function buildWaystone(id,name,x,z,accent){
  const obj={id,name,x,z,group:g,core,ring,aura,phase:Math.random()*6.28};waystones.push(obj);markShadows(g,false);return obj;
 }
 buildWaystone('town','Frontier Town',0,0,0x70cfff);buildWaystone('ice','Frostreach Shrine',24,-330,0x87eaff);buildWaystone('desert','Sunscorch Shrine',330,24,0xffc76e);buildWaystone('forest','Greenveil Shrine',-24,330,0x9ce58b);
+
+function buildBiomeLandmark(id,name,x,z,kind,accent){
+ const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+ const stone=new THREE.MeshStandardMaterial({color:kind==='ice'?0x8aaeba:kind==='desert'?0xb28a50:0x5c7050,roughness:.86});
+ const trim=new THREE.MeshStandardMaterial({color:accent,roughness:.3,metalness:.35,emissive:accent,emissiveIntensity:.12});
+ const glow=new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.18,depthWrite:false});
+ let rotor=null,pulse=null;
+ if(kind==='ice'){
+  cylinder(g,8,9,1.6,8,stone,0,.8,0);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(7.1,.16,6,36),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.62}));ring.rotation.x=Math.PI/2;ring.position.y=1.72;g.add(ring);rotor=ring;
+  const crystals=[{x:0,z:0,y:13,r:3.7,h:3.2},{x:-4,z:1,y:7,r:2,h:2.6},{x:4,z:1,y:6,r:1.8,h:2.8},{x:1,z:-4,y:5,r:1.5,h:2.5},{x:-2,z:4,y:4.5,r:1.4,h:2.4}];
+  for(const p of crystals){const m=new THREE.Mesh(new THREE.OctahedronGeometry(p.r,0),trim);m.position.set(p.x,p.y,p.z);m.scale.set(.72,p.h,.72);m.rotation.z=(p.x-p.z)*.035;g.add(m);}
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(4.1,.09,6,32),glow);halo.rotation.x=Math.PI/2;halo.position.y=2.5;g.add(halo);pulse=halo;
+ }else if(kind==='desert'){
+  cylinder(g,8.5,9.5,1.2,4,stone,0,.6,0);box(g,13,.75,13,stone,0,1.45,0);
+  for(const [sx,sz] of [[-5,-5],[5,-5],[-5,5],[5,5]]){cylinder(g,.7,.95,9,4,stone,sx,6,sz);box(g,1.8,.45,1.8,trim,sx,10.65,sz);}
+  box(g,13,1.1,13,stone,0,11.25,0);
+  const sun=new THREE.Mesh(new THREE.TorusGeometry(3.1,.28,8,36),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.82}));sun.position.set(0,15,-2);g.add(sun);rotor=sun;
+  const orb=sphere(g,1.3,8,trim,0,15,-2);pulse=orb;
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;const ray=box(g,.22,2,.3,trim,Math.cos(a)*4.3,15+Math.sin(a)*4.3,-2);ray.rotation.z=-a;}
+ }else{
+  cylinder(g,7,8,1.1,8,stone,0,.55,0);cylinder(g,2.1,2.7,15,7,mat('elderwoodBark',0x63472f),0,8,0);
+  const branchMat=mat('elderwoodBranch',0x715038);
+  for(const [sx,sy,sz] of [[-4,8,0],[4,10,1],[-2,12,-3],[2,9,3]]){const b=cylinder(g,.55,.8,7,6,branchMat,sx*.55,sy,sz);b.rotation.z=sx*.1;b.rotation.x=sz*.12;}
+  const leaves=new THREE.Group();g.add(leaves);
+  const leafMat=mat('elderwoodCanopy',0x397d49,.92),leafLight=mat('elderwoodCanopyLight',0x6eaa58,.88);
+  sphere(leaves,5.3,8,leafMat,0,16,0,1.25,.92,1.1);sphere(leaves,3.8,8,leafLight,-4.2,13.5,1.2,1.05,.86,1);sphere(leaves,4.2,8,leafMat,4,14,-1.4,1,.92,1.05);sphere(leaves,3.6,8,leafLight,0,19,-1.2,1,.9,1);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(6.8,.075,6,36),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.66}));ring.rotation.x=Math.PI/2;ring.position.y=12.5;g.add(ring);rotor=ring;g.userData.leaves=leaves;
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const firefly=sphere(g,.18,6,trim,Math.cos(a)*7,13+(i%2)*2,Math.sin(a)*7);firefly.userData.phase=i*1.3;}
+  pulse=leaves;
+ }
+ const plaque=new THREE.Mesh(new THREE.PlaneGeometry(9,.9),new THREE.MeshBasicMaterial({map:makeLabelTexture(name.toUpperCase(),'#fff0c7'),transparent:true}));plaque.position.set(0,kind==='ice'?20:kind==='desert'?18:23,-.2);g.add(plaque);
+ const landmark={id,name,x,z,kind,group:g,rotor,pulse,phase:Math.random()*6.28};biomeLandmarks.push(landmark);markShadows(g,false);return landmark;
+}
+buildBiomeLandmark('ice-spire','Ice Crystal Spire',0,-625,'ice',0x8beaff);
+buildBiomeLandmark('sun-temple','Sun Temple',625,0,'desert',0xffcb72);
+buildBiomeLandmark('elderwood','Elderwood Tree',0,625,'forest',0xa5e08a);
+
 
 
 // Removed overlapping decorative path overlays around the Town Hall approach; the main cobblestone road remains continuous.
@@ -1751,6 +1789,8 @@ function drawWorldMap(canvas){
   ctx.strokeStyle=zone.id==='ice'?'#c4f1ff':(zone.id==='desert'?'#ffe0a0':'#a9d989');ctx.lineWidth=Math.max(1,s*.0045);ctx.stroke();
   ctx.fillStyle='#ffffff';ctx.font='bold '+Math.max(9,s*.032)+'px sans-serif';ctx.textAlign='center';
   ctx.fillText(zone.id==='ice'?'FROSTREACH':(zone.id==='desert'?'SUNSCORCH':'GREENVEIL'),px(zone.x),py(zone.z));
+   ctx.font='bold '+Math.max(7,s*.018)+'px sans-serif';ctx.fillStyle=zone.id==='ice'?'#d9f8ff':zone.id==='desert'?'#ffe0a0':'#d4f5b7';
+   ctx.fillText(zone.id==='ice'?'✦ ICE CRYSTAL SPIRE':zone.id==='desert'?'✦ SUN TEMPLE':'✦ ELDERWOOD TREE',px(zone.x),py(zone.z)+Math.max(11,s*.026));
  }
  ctx.strokeStyle='#d6c19a';ctx.lineWidth=s*.012;ctx.lineCap='round';ctx.beginPath();
  ctx.moveTo(px(0),py(-82));ctx.lineTo(px(0),py(-980));
@@ -1845,6 +1885,7 @@ function drawLocalRadar(canvas){
  // Unopened treasure caches use a gold star so nearby loot is easy to spot.
  for(const chest of treasureChests){if(chest.opened||Math.hypot(chest.x-mapPos.x,chest.z-mapPos.z)>visibleRange)continue;const p=pt(chest.x,chest.z);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI/4);ctx.fillStyle='#ffd36b';ctx.strokeStyle='#fff4ca';ctx.lineWidth=1.6;ctx.fillRect(-3.8,-3.8,7.6,7.6);ctx.strokeRect(-3.8,-3.8,7.6,7.6);ctx.restore();}
  for(const w of waystones){if(Math.hypot(w.x-mapPos.x,w.z-mapPos.z)<=visibleRange)dot(w.x,w.z,activatedWaystones.has(w.id)?'#76e7ff':'#a1aeb8',4.2);}
+  for(const lm of biomeLandmarks){if(Math.hypot(lm.x-mapPos.x,lm.z-mapPos.z)<=visibleRange)dot(lm.x,lm.z,lm.kind==='ice'?'#8beaff':lm.kind==='desert'?'#ffcb72':'#a5e08a',4.8);}
   dot(43,-29.5,'#53cbed',5);
 
  // Fixed player marker: map rotates with the player's heading, keeping the player centred.
@@ -1862,6 +1903,7 @@ function drawLocalRadar(canvas){
 function toggleMap(force){if(fishingOpen)closeFishingPanel();if(dialogueOpen)closeDialogue();if(questOpen)toggleQuestJournal(false);mapOpen=typeof force==='boolean'?force:!mapOpen;$('mapModal').style.display=mapOpen?'flex':'none';if(mapOpen){drawWorldMap(bigMap);if(document.pointerLockElement)document.exitPointerLock?.();if(careerOpen)closeCareer();}}
 $('mapWrap').addEventListener('click',()=>toggleMap(true));$('mapExpand').addEventListener('click',e=>{e.stopPropagation();toggleMap(true);});$('mapClose').addEventListener('click',()=>toggleMap(false));$('mapModal').addEventListener('click',e=>{if(e.target===$('mapModal'))toggleMap(false);});
 let bossHudClock=0;
+function updateBiomeLandmarks(dt){for(const lm of biomeLandmarks){if(lm.rotor)lm.rotor.rotation.z+=dt*(lm.kind==='desert'?.12:.08);if(lm.kind==='ice'){for(const o of lm.group.children){if(o.geometry?.type==='OctahedronGeometry')o.rotation.y+=dt*.045;}}if(lm.pulse&&lm.kind==='desert'){const k=1+Math.sin(clock.elapsedTime*1.25+lm.phase)*.07;lm.pulse.scale.setScalar(k);}if(lm.kind==='forest'&&lm.group.userData.leaves)lm.group.userData.leaves.rotation.z=Math.sin(clock.elapsedTime*.38+lm.phase)*.018;}}
 function updateWaystones(dt){for(const w of waystones){const active=activatedWaystones.has(w.id);w.core.rotation.y+=dt*.62;w.core.position.y=2.65+Math.sin(clock.elapsedTime*1.7+w.phase)*.16;w.ring.rotation.z+=dt*(active?.42:.18);w.aura.material.opacity=(active?.34:.1)+Math.sin(clock.elapsedTime*1.8+w.phase)*.055;}}
 function updateTreasureChests(dt){
  for(const chest of treasureChests){
@@ -2399,7 +2441,7 @@ function updateBiomeWeather(dt){
 // ---------- Main loop ----------
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateFishing(dt);updateBossHud(dt);recordBiomeDiscovery();updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
-  updateCombatFloaters(dt);updateWaystones(dt);updateTreasureChests(dt);updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
+  updateCombatFloaters(dt);updateWaystones(dt);updateBiomeLandmarks(dt);updateTreasureChests(dt);updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
   for(const f of animatedFoliage){if(f.node?.falling||f.node?.hitShake>0)continue;f.group.rotation.z=Math.sin(clock.elapsedTime*.75+f.phase)*.018;f.group.rotation.x=Math.cos(clock.elapsedTime*.62+f.phase)*.012;}
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
   windmill.hub.rotation.z+=dt*1.05;
