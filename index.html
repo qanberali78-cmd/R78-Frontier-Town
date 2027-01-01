@@ -25,7 +25,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1720;color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}canvas{display:block;width:100%;height:100%;outline:none}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #0005;backdrop-filter:blur(8px)}
-#topLeft{position:absolute;left:16px;top:16px;width:220px;padding:12px 14px}#brand{font-weight:900;letter-spacing:1.8px;font-size:14px;color:var(--blue)}#location{font-size:13px;color:var(--muted);margin-top:3px}
+#topLeft{position:absolute;left:16px;top:16px;width:220px;padding:12px 14px}#brand{font-weight:900;letter-spacing:1.8px;font-size:14px;color:var(--blue)}#location{font-size:13px;color:var(--muted);margin-top:3px}#worldTime{font-size:10px;color:#ffd18a;letter-spacing:1px;margin-top:4px;font-weight:800}
 #vitals{margin-top:12px;display:grid;gap:7px}.barLabel{display:flex;justify-content:space-between;font-size:11px;color:#d6e7f5;margin-bottom:3px}.bar{height:8px;background:#253746;border-radius:20px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#23c783,#80ec9e);transition:width .2s}.fill.xp{background:linear-gradient(90deg,#388bff,#7bd5ff)}
 #resources{position:absolute;right:16px;top:16px;padding:11px 14px;min-width:160px;font-size:13px;line-height:1.8}#resources b{color:var(--gold);font-variant-numeric:tabular-nums}
 #bottom{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:end}
@@ -110,7 +110,7 @@
     <div class="feature">🏰 <b>Medieval European Town</b> — stone streets, timber houses aur bazaar</div>
     <div class="feature">🌲 <b>Dark Wilderness</b> — rugged hills, deep forest, iron aur gems</div><div class="feature">🏛️ <b>Museum & Animal Park</b> — unique museum interior, zoo, dogs, cats, sheep aur deer</div>
     <div class="feature">👾 <b>Wilderness Combat</b> — unique monster damage, guard squads aur AI</div>
-    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div>
+    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div>
     <div class="feature">📜 <b>Town Jobs</b> — lumberjack, gardener, guard aur merchant jobs</div>
     <div class="feature">🕳️ <b>22 Boss Dungeons</b> — har cave mein guards, boss aur 10-minute respawn</div>
   </div>
@@ -119,7 +119,7 @@
   <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · Shift dash / sprint · Esc mouse unlock</div>
 </div></div>
 <div id="hud">
-  <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="vitals">
+  <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="worldTime">DAY · 12:00</div><div id="vitals">
     <div><div class="barLabel"><span>HEALTH</span><span id="healthText">100 / 100</span></div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
     <div><div class="barLabel"><span>AVAILABLE XP</span><span id="xpText">0 XP</span></div><div class="bar"><div id="xpFill" class="fill xp" style="width:0%"></div></div></div>
   </div></div>
@@ -184,12 +184,21 @@ scene.fog = new THREE.Fog(0x9bcde5, 460, 1220);
 const skyGeometry = new THREE.SphereGeometry(1450, 32, 16);
 const skyMaterial = new THREE.ShaderMaterial({
  side:THREE.BackSide,
+ uniforms:{uNight:{value:0},uDusk:{value:0}},
  vertexShader:`varying float vSkyY; void main(){vSkyY=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
- fragmentShader:`varying float vSkyY; void main(){float h=smoothstep(-0.18,0.82,vSkyY);vec3 horizon=vec3(0.72,0.86,0.92);vec3 zenith=vec3(0.16,0.39,0.62);vec3 col=mix(horizon,zenith,h);float glow=pow(max(0.0,1.0-abs(vSkyY-0.08)*3.2),5.0);col+=vec3(0.10,0.09,0.05)*glow;gl_FragColor=vec4(col,1.0);}`
+ fragmentShader:`uniform float uNight; uniform float uDusk; varying float vSkyY; void main(){float h=smoothstep(-0.18,0.82,vSkyY);vec3 dayH=vec3(0.72,0.86,0.92),dayZ=vec3(0.16,0.39,0.62);vec3 duskH=vec3(0.94,0.55,0.36),duskZ=vec3(0.30,0.22,0.39);vec3 nightH=vec3(0.055,0.10,0.17),nightZ=vec3(0.008,0.022,0.06);vec3 horizon=mix(dayH,nightH,uNight);vec3 zenith=mix(dayZ,nightZ,uNight);horizon=mix(horizon,duskH,uDusk*(1.0-uNight));zenith=mix(zenith,duskZ,uDusk*(1.0-uNight));vec3 col=mix(horizon,zenith,h);float glow=pow(max(0.0,1.0-abs(vSkyY-0.08)*3.2),5.0);col+=mix(vec3(0.10,0.09,0.05),vec3(0.16,0.07,0.05),uDusk)*glow;gl_FragColor=vec4(col,1.0);}`
 });
 const skyDome = new THREE.Mesh(skyGeometry,skyMaterial);
 skyDome.frustumCulled=false;
 scene.add(skyDome);
+// One batched star field and a small moon keep night skies inexpensive to render.
+const starGeometry=new THREE.BufferGeometry(),starPositions=new Float32Array(150*3);
+for(let i=0;i<150;i++){const a=Math.random()*Math.PI*2,up=.12+Math.random()*.88,ring=Math.sqrt(1-up*up);starPositions[i*3]=Math.cos(a)*ring*1380;starPositions[i*3+1]=up*1380;starPositions[i*3+2]=Math.sin(a)*ring*1380;}
+starGeometry.setAttribute('position',new THREE.BufferAttribute(starPositions,3));
+const starMaterial=new THREE.PointsMaterial({color:0xe5f3ff,size:2.4,transparent:true,opacity:0,depthWrite:false,sizeAttenuation:false});
+const starField=new THREE.Points(starGeometry,starMaterial);starField.frustumCulled=false;scene.add(starField);
+const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(13,16,10),new THREE.MeshBasicMaterial({color:0xe1edff}));
+moonMesh.visible=false;scene.add(moonMesh);
 const camera = new THREE.PerspectiveCamera(57, innerWidth/innerHeight, 0.1, 1650);
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setSize(innerWidth, innerHeight);
@@ -214,11 +223,38 @@ bloomPass.radius = 0.38;
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
-scene.add(new THREE.HemisphereLight(0xf0fbff,0x536b43,2.65));
-const sun = new THREE.DirectionalLight(0xfff1d7,3.15); sun.position.set(-85,145,95); sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-195; sun.shadow.camera.right=195; sun.shadow.camera.top=195; sun.shadow.camera.bottom=-195; sun.shadow.camera.near=1; sun.shadow.camera.far=430; sun.shadow.bias=-0.00018; sun.shadow.normalBias=0.035; sun.shadow.radius=4; scene.add(sun);
+const hemiLight=new THREE.HemisphereLight(0xf0fbff,0x536b43,2.65);scene.add(hemiLight);
+const sun = new THREE.DirectionalLight(0xfff1d7,3.15); sun.position.set(0,180,95); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-195; sun.shadow.camera.right=195; sun.shadow.camera.top=195; sun.shadow.camera.bottom=-195; sun.shadow.camera.near=1; sun.shadow.camera.far=430; sun.shadow.bias=-0.00018; sun.shadow.normalBias=0.035; sun.shadow.radius=4; sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;scene.add(sun);
 const ambient = new THREE.AmbientLight(0xd6eaff,0.38); scene.add(ambient);
 const fillLight = new THREE.DirectionalLight(0x9fd8ff,0.72); fillLight.position.set(70,35,-60); scene.add(fillLight);
+const dayFogColor=new THREE.Color(0x9bcde5),nightFogColor=new THREE.Color(0x16253b),duskFogColor=new THREE.Color(0xd39073);
+const daySkyColor=new THREE.Color(0x8fc9e8),nightSkyColor=new THREE.Color(0x101d31),duskSkyColor=new THREE.Color(0xe2a17c);
+const daySunColor=new THREE.Color(0xfff1d7),nightSunColor=new THREE.Color(0x9bbbe0),duskSunColor=new THREE.Color(0xffa66b);
+let worldTimeSeconds=0,shadowRefreshClock=0;
+const townLampGlowMaterials=[];
+function updateDayNight(dt){
+ worldTimeSeconds+=dt;
+ const angle=Math.PI*.5+worldTimeSeconds/720*Math.PI*2;
+ const sunHeight=Math.sin(angle),daylight=THREE.MathUtils.smoothstep(sunHeight,-.16,.22);
+ const night=1-daylight,dusk=1-THREE.MathUtils.smoothstep(Math.abs(sunHeight),.02,.5);
+ sun.position.set(Math.cos(angle)*155,sunHeight*180,95);
+ sun.intensity=.12+daylight*3.0;
+ sun.color.copy(nightSunColor).lerp(daySunColor,daylight).lerp(duskSunColor,dusk*.58);
+ hemiLight.intensity=.9+daylight*1.75;ambient.intensity=.25+daylight*.13;fillLight.intensity=.25+daylight*.47;
+ renderer.toneMappingExposure=1.02+daylight*.32;
+ scene.fog.color.copy(nightFogColor).lerp(dayFogColor,daylight).lerp(duskFogColor,dusk*.42);
+ scene.background.copy(nightSkyColor).lerp(daySkyColor,daylight).lerp(duskSkyColor,dusk*.38);
+ skyMaterial.uniforms.uNight.value=night;skyMaterial.uniforms.uDusk.value=dusk;
+ starMaterial.opacity=night*.92;moonMesh.visible=night>.35;
+ moonMesh.position.copy(sun.position).negate().normalize().multiplyScalar(1190);
+ for(const lamp of townLampGlowMaterials){lamp.glow.emissiveIntensity=.08+night*2.35;lamp.halo.opacity=night*.36;}
+ shadowRefreshClock+=dt;if(shadowRefreshClock>2.4){shadowRefreshClock=0;sun.shadow.needsUpdate=true;}
+ const mins=Math.floor((worldTimeSeconds%720)/720*1440),hour=Math.floor(mins/60)%24,minute=mins%60;
+ const phase=sunHeight>.18?'DAY':(sunHeight>-.18?'DUSK':'NIGHT');
+ const clockLabel=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');
+ const timeEl=document.getElementById('worldTime');if(timeEl)timeEl.textContent=phase+' · '+clockLabel;
+}
 const mats = {};
 function mat(name,color,roughness=1,extra={}) { if(!mats[name]) mats[name]=new THREE.MeshStandardMaterial({color,roughness,flatShading:false,...extra}); return mats[name]; }
 const grassMat=mat('grass',0x345b35), pathMat=mat('path',0xcab080), stoneMat=mat('stone',0x9aa5a0), darkStone=mat('darkStone',0x4a5960), woodMat=mat('wood',0x69432f), plankMat=mat('plank',0xb9824f), roofMat=mat('roof',0x8e4d43), wallMat=mat('wall',0xe6d4ad), waterMat=mat('water',0x45bfe2,.28,{transparent:true,opacity:.86}), leafMat=mat('leaf',0x245c35), leafLight=mat('leafLight',0x477f42), goldMat=mat('gold',0xd6a64e), whiteMat=mat('white',0xf7f2df);
@@ -678,6 +714,26 @@ buildHouse('Meadow Cottage',-61,-30,.92,'house');
 buildHouse('Riverside Cottage',61,-30,.92,'house');
 buildHouse('Southgate Residence',24,67,1.0,'house');
 groundPatch(-48,-25,4.5,25,pathMat,-.65);groundPatch(48,-25,4.5,25,pathMat,.65);groundPatch(0,55,4.5,24,pathMat,0);
+// Warm street lamps make the central lanes readable after sunset without adding real-time lights.
+function buildTownLamp(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+ const ironLamp=mat('townLampIron',0x394c57,.55,{metalness:.45}),woodLamp=mat('townLampWood',0x65462f,.9);
+ cylinder(g,.48,.58,.28,8,darkStone,0,.14,0);
+ cylinder(g,.18,.22,4.25,8,woodLamp,0,2.25,0);
+ box(g,1.0,.14,.16,woodLamp,0,4.25,0);
+ cylinder(g,.12,.16,.55,8,ironLamp,0,4.0,0);
+ box(g,.62,.68,.58,ironLamp,0,4.75,0);
+ const glow=new THREE.MeshStandardMaterial({color:0xffd08a,roughness:.35,emissive:0xff8730,emissiveIntensity:.08});
+ const halo=new THREE.MeshBasicMaterial({color:0xffbc68,transparent:true,opacity:0,depthWrite:false});
+ box(g,.48,.5,.44,mat('lampGlass',0xffd9a0,.22,{transparent:true,opacity:.72}),0,4.75,.02);
+ sphere(g,.2,8,glow,0,4.75,0,.9,1.1,.9);
+ sphere(g,.34,8,halo,0,4.75,0,1,1,1);
+ townLampGlowMaterials.push({glow,halo});
+ for(const side of [-1,1])box(g,.1,.9,.1,ironLamp,side*.28,4.75,0);
+ markShadows(g,false);
+ return g;
+}
+for(const [x,z] of [[-30,-30],[30,-30],[-30,30],[30,30],[-8,-63],[8,63],[-62,-6],[62,6]])buildTownLamp(x,z);
 
 // A small medieval windmill landmark; its sails rotate continuously.
 function buildWindmill(x,z){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);cylinder(g,3.1,4.0,9,8,mat('windmillStone',0xb8ad91),0,4.5,0);cylinder(g,3.2,3.2,.55,8,darkStone,0,8.8,0);cone(g,4.3,4.8,8,mat('windmillRoof',0x714a3b),0,11.2,0);for(const side of [-1,1]){box(g,.4,1.25,.25,woodMat,side*1.15,4.2,-3.7);box(g,.35,1.25,.25,woodMat,side*1.15,4.2,3.7);}const hub=new THREE.Group();hub.position.set(0,8.6,-3.7);g.add(hub);sphere(hub,.46,8,goldMat,0,0,0);for(let i=0;i<4;i++){const blade=new THREE.Group();blade.rotation.z=i*Math.PI/2;hub.add(blade);box(blade,.48,4.3,.22,plankMat,0,2.35,0,{cast:true});box(blade,1.12,1.15,.16,mat('millSail',0xe8dfc8),0,3.4,.02,{cast:true});box(blade,.13,4.0,.28,woodMat,0,2.25,.1);}const plaque=new THREE.Mesh(new THREE.PlaneGeometry(4.8,.72),new THREE.MeshBasicMaterial({map:makeLabelTexture('OLD TOWN WINDMILL','#ffe7ad')}));plaque.position.set(0,2.25,-4.15);g.add(plaque);solidCircles.push({x,z,r:4.2,label:'windmill'});markShadows(g,true);return {group:g,hub};}
@@ -1524,13 +1580,45 @@ function buildHeldPickaxe(){
  return g;
 }
 heldModels[1]=buildHeldSword();heldModels[2]=buildHeldAxe();heldModels[3]=buildHeldPickaxe();
+const slashVfx=new THREE.Group();slashVfx.position.set(0,1.08,-.66);playerRig.add(slashVfx);
+const slashMaterials=[];
+for(let i=0;i<2;i++){
+ const slashMat=new THREE.MeshBasicMaterial({color:i===0?0x8be8ff:0xffd98a,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+ const arc=new THREE.Mesh(new THREE.TorusGeometry(1.12+i*.19,.035-i*.006,5,22,Math.PI*1.08),slashMat);
+ arc.rotation.z=-.72+i*.34;arc.rotation.y=i*.16;slashVfx.add(arc);slashMaterials.push(slashMat);
+}
+slashVfx.visible=false;
 for(const model of Object.values(heldModels)){heldItem.add(model);markShadows(model,true);}
 function updateHeldTool(){for(const [key,model] of Object.entries(heldModels))model.visible=Number(key)===player.tool;}
 updateHeldTool();
 const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.17,.67,0);legR.position.set(.17,.67,0);playerRig.add(legL,legR);
 for(const g of [legL,legR]){box(g,.22,.48,.25,pantsMat,0,-.23,0);box(g,.25,.16,.38,bootMat,0,-.48,-.07);}
-// A small backpack completes the adventurer design.
-box(playerRig,.42,.46,.2,mat('playerPack',0x9b7045),0,1.02,.25);
+// Explorer kit: a leather belt, metal shoulders, bracers, satchel and a short blue travel cape.
+const heroLeather=mat('heroLeather',0x50382d,.9),heroArmor=mat('heroArmor',0x708b9b,.34,{metalness:.58}),heroGold=mat('heroGold',0xe7bd68,.3,{metalness:.55});
+box(playerRig,.72,.13,.39,heroLeather,0,.76,0);
+box(playerRig,.17,.19,.045,heroGold,0,.76,-.213);
+sphere(playerRig,.055,8,toolGem,0,.76,-.246,.9,.9,.55);
+const chestStrap=box(playerRig,.13,.76,.055,heroLeather,.13,1.01,-.19);chestStrap.rotation.z=-.34;
+for(const side of [-1,1]){
+ sphere(playerRig,.28,9,heroArmor,side*.35,1.31,.015,1.18,.58,1.02);
+ sphere(playerRig,.12,8,heroGold,side*.35,1.35,-.13,.85,.72,.55);
+ const arm=side<0?armL:armR;
+ box(arm,.23,.19,.25,heroArmor,0,-.31,-.015);
+ box(arm,.13,.055,.27,heroGold,0,-.31,-.15);
+}
+box(playerRig,.25,.32,.2,heroLeather,-.45,.88,-.02);
+box(playerRig,.27,.065,.22,heroGold,-.45,1.04,-.02);
+const capeRig=new THREE.Group();capeRig.position.set(0,1.31,.43);playerRig.add(capeRig);
+const capeGeometry=new THREE.PlaneGeometry(.94,1.05,6,8),capePositions=capeGeometry.attributes.position;
+for(let i=0;i<capePositions.count;i++){const y=capePositions.getY(i),t=(y+.525)/1.05;capePositions.setX(i,capePositions.getX(i)*(.9+.18*(1-t)));capePositions.setZ(i,.13*(1-t)*(1-t));}
+capeGeometry.computeVertexNormals();
+const capeMaterial=new THREE.MeshStandardMaterial({color:0x1b4c78,roughness:.9,side:THREE.DoubleSide});
+const capeMesh=new THREE.Mesh(capeGeometry,capeMaterial);capeMesh.position.y=-.2;capeMesh.castShadow=true;capeRig.add(capeMesh);
+box(capeRig,.94,.065,.045,heroGold,0,-.72,.13);
+sphere(capeRig,.09,8,toolGem,0,.27,.15,.9,.9,.55);
+// The pack sits over the cape, leaving the blue cloth visible around its edges.
+box(playerRig,.46,.48,.22,mat('playerPack',0x9b7045),0,1.02,.63);
+box(playerRig,.5,.07,.24,heroLeather,0,1.28,.64);
 markShadows(playerRig,true);
 let walkPhase=0,lastFacing=0,attackAnim=0;
 
@@ -1791,7 +1879,7 @@ function interact(){
 function damagePlayer(amount){if(player.invulnerable>0||(player.inside&&currentRoom!=='dungeon'))return;playGameSfx('damage');player.health-=amount;player.invulnerable=1.0;toast('Monster ne hit kiya! -'+amount+' HP');if(player.health<=0){player.health=100;if(player.inside&&currentRoom==='dungeon'){const safe=player.returnPos?player.returnPos.clone():new THREE.Vector3(0,0,36);interiorGroup.visible=false;player.inside=false;for(const m of monsters){if(m.inDungeon)m.group.visible=false;}player.pos.copy(safe);player.returnPos=null;currentRoom='';currentDungeon=null;playerVelocity.set(0,0,0);toast('Dungeon se retreat karna para. Town ke bahar respawn hue.');}else{player.pos.set(0,0,36);toast('Town mein respawn hue.');}player.yaw=0;player.wood=Math.max(0,player.wood-2);player.stone=Math.max(0,player.stone-2);}updateUI();dirtySave=true;saveGame();}
 function attack(){if(!gameStarted||inventoryOpen||mapOpen||careerOpen||paused||(player.inside&&currentRoom!=='dungeon')||!player.attackReady)return;player.attackReady=false;setTimeout(()=>player.attackReady=true,420);const forward=new THREE.Vector3(-Math.sin(playerRig.rotation.y),0,-Math.cos(playerRig.rotation.y));let hit=null,bd=5.4;
  for(const m of monsters){if(m.dead||m.sleeping)continue;if(player.inside){if(!m.inDungeon||m.dungeonId!==currentDungeon?.id)continue;}else if(m.inDungeon)continue;const to=new THREE.Vector3(m.group.position.x-player.pos.x,0,m.group.position.z-player.pos.z);const d=to.length();if(d<bd&&d>0&&forward.dot(to.normalize())>.05){bd=d;hit=m;}}
- attackAnim=.48;playGameSfx('attack');if(hit){hit.hitFlash=.24;hit.hitKick=.16;playGameSfx('hit');const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;hit.respawnAt=Date.now()+600000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.deathAnim=.72;hit.group.visible=true;player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;playGameSfx('defeat');if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');updateUI();dirtySave=true;saveGame();}}
+ attackAnim=.48;slashVfx.visible=true;slashVfx.scale.setScalar(.62);slashVfx.rotation.z=-.72;for(const m of slashMaterials)m.opacity=.82;playGameSfx('attack');if(hit){hit.hitFlash=.24;hit.hitKick=.16;playGameSfx('hit');const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;hit.respawnAt=Date.now()+600000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.deathAnim=.72;hit.group.visible=true;player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;playGameSfx('defeat');if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');updateUI();dirtySave=true;saveGame();}}
  else toast(player.tool===1?'Sword swing! Koi monster range mein nahi.':'Tool swing!');}
 function drinkPotion(){if(player.potions<=0){toast('Health potion khatam.');return;}if(player.health>=100){toast('Health already full hai.');return;}player.potions--;player.health=Math.min(100,player.health+40);toast('+40 Health');updateUI();dirtySave=true;saveGame();}
 
@@ -1839,6 +1927,9 @@ function updatePlayer(dt){
  walkPhase+=dt*(moving?(sprint?17:12):2.2);const swing=moving?Math.sin(walkPhase)*(sprint?.68:.53):Math.sin(walkPhase)*.025;armL.rotation.x=swing;
  if(attackAnim>0){attackAnim=Math.max(0,attackAnim-dt);const progress=1-attackAnim/.48;const arc=Math.sin(progress*Math.PI);armR.rotation.x=-arc*1.85-.18;armR.rotation.z=-arc*.34;heldItem.rotation.z=-arc*.58;heldItem.rotation.x=-arc*.24;}else{armR.rotation.x=-swing;armR.rotation.z=0;heldItem.rotation.z=0;heldItem.rotation.x=0;}
  legL.rotation.x=-swing;legR.rotation.x=swing;torso.position.y=1.0+(moving?Math.abs(Math.sin(walkPhase))*.045:Math.sin(clock.elapsedTime*2)*.012);head.position.y=1.79+(moving?Math.abs(Math.sin(walkPhase))*.035:Math.sin(clock.elapsedTime*2)*.018);
+ capeRig.rotation.x=moving?-.12-Math.abs(Math.sin(walkPhase))*.14:-.04+Math.sin(clock.elapsedTime*1.35)*.025;
+ capeRig.rotation.z=Math.sin(walkPhase*.55)*(moving?.075:.012);capeRig.rotation.y=Math.sin(walkPhase*.32)*.035;
+ if(attackAnim>0){const p=1-attackAnim/.48;slashVfx.visible=p<.88;slashVfx.scale.setScalar(.62+p*.62);slashVfx.rotation.z=-.72+p*1.48;for(const m of slashMaterials)m.opacity=(1-p)*.82;}else slashVfx.visible=false;
  const fwd=new THREE.Vector3(Math.sin(player.yaw),0,-Math.cos(player.yaw));const distance=player.inside?4.0:5.45;const target=new THREE.Vector3(player.pos.x,player.inside?1.35:1.55,player.pos.z);const elev=player.pitch;const horizontal=distance*Math.cos(elev);const camPos=target.clone().addScaledVector(fwd,-horizontal);camPos.y+=(player.inside?1.45:1.8)+distance*Math.sin(elev);camera.position.lerp(camPos,1-Math.exp(-dt*9));camera.lookAt(target);
 }
 function updateHouseDoors(dt){for(const d of doors){if(!d.open||d.opening>=1)continue;d.opening=Math.min(1,d.opening+dt*3.2);d.pivot.rotation.y=-1.22*d.opening;}}
@@ -1931,7 +2022,7 @@ for(const p of [[-68,-28],[72,20],[-18,78]])groundPatch(p[0],p[1]+7,4,12,pathMat
 
 // ---------- Main loop ----------
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
- if(gameStarted){updatePlayer(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
+ if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
   updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
   for(const f of animatedFoliage){if(f.node?.falling||f.node?.hitShake>0)continue;f.group.rotation.z=Math.sin(clock.elapsedTime*.75+f.phase)*.018;f.group.rotation.x=Math.cos(clock.elapsedTime*.62+f.phase)*.012;}
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
