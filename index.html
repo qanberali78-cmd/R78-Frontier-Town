@@ -39,6 +39,11 @@
 @media(max-width:700px){#topLeft{width:160px;left:8px;top:8px;padding:9px}#mapWrap{right:8px;top:8px;width:154px;padding:6px}#miniMap{width:116px;height:116px;border-radius:50%;border:2px solid #96dfff88}#mapHead{font-size:8px}#resources{right:8px;top:164px;padding:7px 9px;min-width:110px;font-size:10px}#bottom{bottom:86px;gap:4px}.slot{width:60px;padding:6px 3px}.slot .emoji{font-size:19px}#prompt{bottom:154px;font-size:11px}#controlGuide{bottom:8px;gap:5px 9px;padding:6px 8px;font-size:9px;max-width:98vw}#mapCard{padding:9px}#mapLegend{font-size:9px}#introCard{padding:20px}#features{grid-template-columns:1fr}}
 
 #careerPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,94vw);max-height:88vh;overflow:auto;padding:18px;display:none;pointer-events:auto}
+#questToggle{position:absolute;left:16px;top:168px;pointer-events:auto;padding:8px 11px;border:1px solid #79caff66;border-radius:8px;background:rgba(8,24,36,.9);color:#dff4ff;font-size:10px;font-weight:900;letter-spacing:.7px;box-shadow:0 4px 15px #0005}
+#questJournal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:86vh;overflow:auto;padding:18px;display:none;pointer-events:auto;z-index:25;background:rgba(7,18,29,.97);border:1px solid #75caff66;border-radius:14px;box-shadow:0 18px 55px #000a}
+.questHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}.questHead h2{font-size:20px;margin:0;color:#d9f1ff}.questClose{padding:7px 10px;border-radius:7px;background:#244358;color:#eaf7ff;border:1px solid #7dcfff66}
+.questSub{font-size:11px;color:#9fb9ca;margin-bottom:14px}.questRow{padding:11px 12px;margin:8px 0;background:#102635;border:1px solid #5a8ba744;border-radius:9px}.questRowTop{display:flex;justify-content:space-between;gap:10px;align-items:center}.questName{font-size:13px;font-weight:900;color:#ecf7ff}.questCount{font-size:11px;color:#ffd27c;font-variant-numeric:tabular-nums;white-space:nowrap}.questDesc{font-size:11px;color:#a9c1d0;margin-top:4px;line-height:1.45}.questTrack{height:6px;border-radius:20px;background:#263d4c;overflow:hidden;margin-top:8px}.questTrack span{display:block;height:100%;background:linear-gradient(90deg,#269fe3,#77d8ff);border-radius:20px}.questDone{color:#7ce0a7;font-size:10px;font-weight:900;letter-spacing:.6px}
+@media(max-width:700px){#questToggle{left:8px;top:160px;padding:7px 8px;font-size:9px}#questJournal{padding:13px}.questRow{padding:9px}}
 #resources{top:204px;min-width:178px}
 .careerHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.careerHead h2{margin:0 0 5px;font-size:21px}.careerHead p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}
 .careerClose,.careerAction,.upgradeBtn{border:1px solid #6aa9ca66;border-radius:8px;background:#173449;color:#e9f7ff;padding:9px 12px;font-weight:800}
@@ -116,7 +121,7 @@
   </div>
   <button id="start">ENTER THE FRONTIER</button><button id="newWorld">NEW WORLD</button>
   <div id="saveNote" class="saveNote">Auto-save: resources, monsters aur progress har kuch seconds baad save hogi.</div>
-  <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · Shift dash / sprint · Esc mouse unlock</div>
+  <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · J journal · Shift dash / sprint · Esc close panel / unlock mouse</div>
 </div></div>
 <div id="hud">
   <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="worldTime">DAY · 12:00</div><div id="worldWeather">CLEAR SKIES</div><div id="vitals">
@@ -129,7 +134,7 @@
   </div>
   <div id="resources" class="panel">🪵 Wood: <b id="woodCount">0</b><br>🪨 Stone: <b id="stoneCount">0</b><br>👾 Defeated: <b id="killCount">0</b></div>
   <div id="crosshair"></div><div id="prompt" class="panel"></div><div id="toast" class="panel"></div><div id="saveStatus" class="panel">● Auto-save ready</div>
-  <button id="audioToggle" type="button" aria-label="Mute game audio">🔊 AUDIO</button>
+  <button id="audioToggle" type="button" aria-label="Mute game audio">🔊 AUDIO</button><button id="questToggle" type="button">📜 J · JOURNAL</button>
   <div id="bottom">
     <div class="slot active" id="slot1"><span class="emoji">🗡️</span><span class="key">1</span><br>Sword</div>
     <div class="slot" id="slot2"><span class="emoji">🪓</span><span class="key">2</span><br>Axe</div>
@@ -140,8 +145,9 @@
     <div class="controlTip"><kbd>SPACE</kbd><span>Jump</span></div>
     <div class="controlTip"><kbd>SHIFT</kbd><span>Run</span></div>
     <div class="controlTip"><kbd>F</kbd><span>Attack</span></div>
-    <div class="controlTip"><kbd>E</kbd><span>Jobs</span></div>
+    <div class="controlTip"><kbd>E</kbd><span>Jobs</span></div><div class="controlTip"><kbd>J</kbd><span>Journal</span></div>
   </div>
+  <div id="questJournal"><div class="questHead"><h2>📜 Expedition Journal</h2><button id="questClose" class="questClose">CLOSE · J</button></div><div class="questSub">Frontier ke regions explore karo, hidden treasure dhoondo aur bosses ko harao. Progress automatically save hoti hai.</div><div id="questRows"></div><div class="careerFoot">Rewards milestones complete hotay hi milte hain. Town jobs ke liye residents se baat karo.</div></div>
   <div id="mapModal"><div id="mapCard" class="panel">
     <div id="mapTitleRow"><span>🗺️ FRONTIER WORLD MAP</span><button id="mapClose">CLOSE · M</button></div>
     <canvas id="bigMap" width="720" height="720"></canvas>
@@ -303,11 +309,14 @@ const SAVE_KEY='r78_frontier_town_save_v2';
 let saveData=null;
 try{saveData=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){saveData=null;}
 const player={pos:new THREE.Vector3(0,0,36),yaw:0,pitch:0,health:100,maxHealth:100,xp:0,wood:0,stone:0,herbs:0,crystals:0,coins:100,kills:0,potions:2,tool:1,gear:{sword:1,axe:1,pickaxe:1},woodGathered:0,stoneMined:0,herbsGathered:0,activeJob:null,completedJobs:[],inside:false,returnPos:null,attackReady:true,invulnerable:0};
-let gameStarted=false, inventoryOpen=false, mapOpen=false, careerOpen=false, paused=false, currentRoom='', currentDungeon=null, roomWidth=15, roomDepth=13, currentCareerNPC=null, currentJobDef=null;
+let gameStarted=false, inventoryOpen=false, mapOpen=false, careerOpen=false, questOpen=false, paused=false, currentRoom='', currentDungeon=null, roomWidth=15, roomDepth=13, currentCareerNPC=null, currentJobDef=null;
 const keys={};
 const MOVE_SPEED=8.2, SPRINT_SPEED=15.8;
 const colliders=[]; const buildingColliders=[]; const solidCircles=[]; const doors=[]; const gateObjects=[]; const resourceNodes=[]; const treasureChests=[]; const monsters=[]; const waterfallBits=[]; const dungeonPoints=[]; const townspeople=[]; const animals=[]; const animatedFoliage=[];
 const savedHarvested=new Set(saveData?.harvested||[]);const savedOpenedChests=new Set(saveData?.openedChests||[]);
+const discoveredBiomes=new Set(Array.isArray(saveData?.discoveredBiomes)?saveData.discoveredBiomes:[]);
+const defeatedBosses=new Set(Array.isArray(saveData?.defeatedBosses)?saveData.defeatedBosses:(saveData?.defeated||[]).filter(id=>String(id).startsWith('dungeon-boss:')));
+const claimedMilestones=new Set(Array.isArray(saveData?.claimedMilestones)?saveData.claimedMilestones:[]);
 const savedResourceRespawns=new Map((Array.isArray(saveData?.resourceRespawns)?saveData.resourceRespawns:[]).filter(v=>v&&v.id).map(v=>[v.id,Number(v.at)||0]));
 const savedDefeated=new Set(saveData?.defeated||[]);
 const savedRespawns=new Map((Array.isArray(saveData?.respawns)?saveData.respawns:[]).filter(v=>v&&v.id).map(v=>[v.id,Number(v.at)||0]));
@@ -1776,11 +1785,29 @@ function drawLocalRadar(canvas){
  ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);
  ctx.strokeStyle='rgba(142,215,255,.85)';ctx.lineWidth=3;ctx.stroke();
 }
-function toggleMap(force){mapOpen=typeof force==='boolean'?force:!mapOpen;$('mapModal').style.display=mapOpen?'flex':'none';if(mapOpen){drawWorldMap(bigMap);if(document.pointerLockElement)document.exitPointerLock?.();if(careerOpen)closeCareer();}}
+function toggleMap(force){if(questOpen)toggleQuestJournal(false);mapOpen=typeof force==='boolean'?force:!mapOpen;$('mapModal').style.display=mapOpen?'flex':'none';if(mapOpen){drawWorldMap(bigMap);if(document.pointerLockElement)document.exitPointerLock?.();if(careerOpen)closeCareer();}}
 $('mapWrap').addEventListener('click',()=>toggleMap(true));$('mapExpand').addEventListener('click',e=>{e.stopPropagation();toggleMap(true);});$('mapClose').addEventListener('click',()=>toggleMap(false));$('mapModal').addEventListener('click',e=>{if(e.target===$('mapModal'))toggleMap(false);});
 function updateMaps(dt){mapClock+=dt;if(mapClock>.18){mapClock=0;drawLocalRadar(miniMap);if(mapOpen)drawWorldMap(bigMap);}}
 
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';toastTimer=2.4;}
+const expeditionGoals=[
+ {id:'pathfinder',name:'Pathfinder',desc:'Ice, Desert aur Forest — teeno biomes visit karo.',target:3,reward:{coins:120,xp:60},label:'120 Coins · 60 XP'},
+ {id:'treasure',name:'Treasure Hunter',desc:'World ke saare 7 hidden chests kholo.',target:7,reward:{coins:180,xp:75,gems:2},label:'180 Coins · 75 XP · 2 Gems'},
+ {id:'bosses',name:'Boss Slayer',desc:'Kisi bhi 3 dungeon bosses ko defeat karo.',target:3,reward:{coins:250,xp:110,crystals:1},label:'250 Coins · 110 XP · 1 Crystal'}
+];
+function expeditionProgress(goal){if(goal.id==='pathfinder')return discoveredBiomes.size;if(goal.id==='treasure')return treasureChests.filter(chest=>chest.opened).length;return defeatedBosses.size;}
+function renderQuestJournal(){
+ if(!questOpen)return;
+ const active=player.activeJob,job=active&&jobDefs[active.id];let html='';
+ if(job){const amount=Math.min(active.target,currentJobProgress()),pct=Math.min(100,amount/active.target*100);html+='<div class="questRow"><div class="questRowTop"><span class="questName">📌 '+job.title+'</span><span class="questCount">'+amount+' / '+active.target+'</span></div><div class="questDesc">'+job.goal+'</div><div class="questTrack"><span style="width:'+pct+'%"></span></div></div>';}
+ else html+='<div class="questRow"><div class="questName">📌 No active town job</div><div class="questDesc">Lumberjack, gardener, guard ya merchant se E dabakar job accept karo.</div></div>';
+ for(const goal of expeditionGoals){const amount=Math.min(goal.target,expeditionProgress(goal)),pct=Math.min(100,amount/goal.target*100),done=claimedMilestones.has(goal.id);html+='<div class="questRow"><div class="questRowTop"><span class="questName">'+(done?'✓ ':'')+goal.name+'</span><span class="'+(done?'questDone':'questCount')+'">'+(done?'COMPLETED':amount+' / '+goal.target)+'</span></div><div class="questDesc">'+goal.desc+'<br>Reward: '+goal.label+'</div><div class="questTrack"><span style="width:'+pct+'%"></span></div></div>';}
+ $('questRows').innerHTML=html;
+}
+function checkExpeditionMilestones(){let paid=[];for(const goal of expeditionGoals){if(claimedMilestones.has(goal.id)||expeditionProgress(goal)<goal.target)continue;claimedMilestones.add(goal.id);player.coins+=goal.reward.coins;player.xp+=goal.reward.xp;player.gems=(player.gems||0)+(goal.reward.gems||0);player.crystals=(player.crystals||0)+(goal.reward.crystals||0);paid.push(goal.name);}if(paid.length){updateUI();dirtySave=true;saveGame();toast('Milestone complete: '+paid.join(', ')+'! Rewards added.');renderQuestJournal();}}
+function recordBiomeDiscovery(){if(player.inside)return;const zone=biomeAt(player.pos.x,player.pos.z);if(!zone||discoveredBiomes.has(zone.id))return;discoveredBiomes.add(zone.id);toast('New region discovered: '+zone.name+'!');checkExpeditionMilestones();dirtySave=true;saveGame();renderQuestJournal();}
+function toggleQuestJournal(force){const next=typeof force==='boolean'?force:!questOpen;if(next&&inventoryOpen)return;questOpen=next;$('questJournal').style.display=questOpen?'block':'none';if(questOpen){if(careerOpen)closeCareer();if(mapOpen){mapOpen=false;$('mapModal').style.display='none';}renderQuestJournal();if(document.pointerLockElement)document.exitPointerLock?.();}}
+$('questToggle').addEventListener('click',()=>toggleQuestJournal());$('questClose').addEventListener('click',()=>toggleQuestJournal(false));
 function updateUI(){
  $('healthText').textContent=Math.max(0,Math.ceil(player.health))+' / '+player.maxHealth;$('healthFill').style.width=Math.max(0,player.health/player.maxHealth*100)+'%';
  $('xpText').textContent=player.xp+' XP';const xpTargets=['sword','axe','pickaxe'].filter(k=>player.gear[k]<5).map(k=>upgradeCost(player.gear[k]));const nextXpCost=xpTargets.length?Math.min(...xpTargets):1;$('xpFill').style.width=Math.min(100,player.xp/nextXpCost*100)+'%';
@@ -1795,7 +1822,7 @@ function selectTool(n){player.tool=n;updateHeldTool();updateUI();dirtySave=true;
 function saveGame(){
  if(!gameStarted)return;
  const pos=player.inside&&player.returnPos?player.returnPos:player.pos;
- const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
+ const data={version:4,pos:[pos.x,pos.y,pos.z],yaw:player.yaw,health:player.health,xp:player.xp,wood:player.wood,stone:player.stone,iron:player.iron||0,gems:player.gems||0,herbs:player.herbs,crystals:player.crystals,coins:player.coins,kills:player.kills,potions:player.potions,tool:player.tool,gear:player.gear,woodGathered:player.woodGathered,stoneMined:player.stoneMined,herbsGathered:player.herbsGathered,activeJob:player.activeJob,completedJobs:player.completedJobs,openedChests:treasureChests.filter(c=>c.opened).map(c=>c.id),discoveredBiomes:[...discoveredBiomes],defeatedBosses:[...defeatedBosses],claimedMilestones:[...claimedMilestones],harvested:resourceNodes.filter(r=>!r.active).map(r=>r.id),defeated:monsters.filter(m=>m.dead).map(m=>m.id),respawns:monsters.filter(m=>m.dead&&m.respawnAt>Date.now()).map(m=>({id:m.id,at:m.respawnAt})),resourceRespawns:resourceNodes.filter(r=>!r.active&&r.respawnAt>Date.now()).map(r=>({id:r.id,at:r.respawnAt})),savedAt:Date.now()};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));$('saveStatus').textContent='● Progress saved';dirtySave=false;}catch(e){$('saveStatus').textContent='● Save unavailable';}
 }
 function restoreGame(){if(!saveData)return;
@@ -1826,6 +1853,7 @@ function updateCareerPanel(){
  }else{$('jobBox').style.display='none';}
 }
 function openCareer(npc=null,forgeOnly=false){
+ if(questOpen)toggleQuestJournal(false);
  currentCareerNPC=npc;currentJobDef=null;careerOpen=true;$('careerPanel').style.display='block';
  if(forgeOnly||!npc||npc.role==='blacksmith'){$('careerTitle').textContent='⚒️ Blacksmith & Gear Forge';$('careerDesc').textContent='Adventure XP spend karke Sword, Axe aur Pickaxe ko Level 5 tak upgrade karo.';}
  else{const map={lumberjack:'wood',gardener:'herbs',guard:'hunt',merchant:'stone'};const id=map[npc.role];currentJobDef=id?jobDefs[id]:null;$('careerTitle').textContent='📜 '+npc.name+' · Town Guild';$('careerDesc').textContent=currentJobDef?'Town ka kaam lo, objective complete karo aur reward claim karo.':'Yeh villager abhi job offer nahi kar raha.';}
@@ -1879,7 +1907,7 @@ function nearestThing(){let best=null,bd=4.2;
  return best;
 }
 function interact(){
- if(!gameStarted||inventoryOpen||mapOpen||careerOpen)return;
+ if(!gameStarted||inventoryOpen||mapOpen||careerOpen||questOpen)return;
  if(player.inside){exitRoom();return;}
  const t=nearestThing();if(!t){toast('Qareeb koi interactable cheez nahi.');return;}
  if(t.kind==='gate'){playGameSfx('door');t.obj.open=!t.obj.open;t.obj.anim=.001;toast(t.obj.label+(t.obj.open?' opening...':' closing...'));dirtySave=true;saveGame();return;}
@@ -1887,7 +1915,7 @@ function interact(){
  if(t.kind==='chest'){
   const chest=t.obj;chest.opened=true;chest.lidPivot.rotation.x=-1.08;chest.gem.visible=false;
   player.coins+=chest.rewards.coins;player.xp+=chest.rewards.xp;player.gems+=chest.rewards.gems;player.crystals+=chest.rewards.crystals;
-  playGameSfx('reward');updateUI();dirtySave=true;saveGame();
+  playGameSfx('reward');checkExpeditionMilestones();updateUI();dirtySave=true;saveGame();
   toast('Treasure found! +'+chest.rewards.coins+' Coins · +'+chest.rewards.xp+' XP'+(chest.rewards.gems?' · +'+chest.rewards.gems+' Gems':'')+(chest.rewards.crystals?' · +'+chest.rewards.crystals+' Crystal':''));
   return;
  }
@@ -1916,11 +1944,11 @@ function interact(){
  }
 }
 function damagePlayer(amount){if(player.invulnerable>0||(player.inside&&currentRoom!=='dungeon'))return;playGameSfx('damage');player.health-=amount;player.invulnerable=1.0;toast('Monster ne hit kiya! -'+amount+' HP');if(player.health<=0){player.health=100;if(player.inside&&currentRoom==='dungeon'){const safe=player.returnPos?player.returnPos.clone():new THREE.Vector3(0,0,36);interiorGroup.visible=false;player.inside=false;for(const m of monsters){if(m.inDungeon)m.group.visible=false;}player.pos.copy(safe);player.returnPos=null;currentRoom='';currentDungeon=null;playerVelocity.set(0,0,0);toast('Dungeon se retreat karna para. Town ke bahar respawn hue.');}else{player.pos.set(0,0,36);toast('Town mein respawn hue.');}player.yaw=0;player.wood=Math.max(0,player.wood-2);player.stone=Math.max(0,player.stone-2);}updateUI();dirtySave=true;saveGame();}
-function attack(){if(!gameStarted||inventoryOpen||mapOpen||careerOpen||paused||(player.inside&&currentRoom!=='dungeon')||!player.attackReady)return;player.attackReady=false;setTimeout(()=>player.attackReady=true,420);const forward=new THREE.Vector3(-Math.sin(playerRig.rotation.y),0,-Math.cos(playerRig.rotation.y));let hit=null,bd=5.4;
+function attack(){if(!gameStarted||inventoryOpen||mapOpen||careerOpen||questOpen||paused||(player.inside&&currentRoom!=='dungeon')||!player.attackReady)return;player.attackReady=false;setTimeout(()=>player.attackReady=true,420);const forward=new THREE.Vector3(-Math.sin(playerRig.rotation.y),0,-Math.cos(playerRig.rotation.y));let hit=null,bd=5.4;
  for(const m of monsters){if(m.dead||m.sleeping)continue;if(player.inside){if(!m.inDungeon||m.dungeonId!==currentDungeon?.id)continue;}else if(m.inDungeon)continue;const to=new THREE.Vector3(m.group.position.x-player.pos.x,0,m.group.position.z-player.pos.z);const d=to.length();if(d<bd&&d>0&&forward.dot(to.normalize())>.05){bd=d;hit=m;}}
- attackAnim=.48;slashVfx.visible=true;slashVfx.scale.setScalar(.62);slashVfx.rotation.z=-.72;for(const m of slashMaterials)m.opacity=.82;playGameSfx('attack');if(hit){hit.hitFlash=.24;hit.hitKick=.16;playGameSfx('hit');const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;if(hit.warningRing)hit.warningRing.visible=false;hit.respawnAt=Date.now()+600000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.deathAnim=.72;hit.group.visible=true;player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;playGameSfx('defeat');if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');updateUI();dirtySave=true;saveGame();}}
+ attackAnim=.48;slashVfx.visible=true;slashVfx.scale.setScalar(.62);slashVfx.rotation.z=-.72;for(const m of slashMaterials)m.opacity=.82;playGameSfx('attack');if(hit){hit.hitFlash=.24;hit.hitKick=.16;playGameSfx('hit');const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;if(hit.isBoss)defeatedBosses.add(hit.id);if(hit.warningRing)hit.warningRing.visible=false;hit.respawnAt=Date.now()+600000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.deathAnim=.72;hit.group.visible=true;player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;playGameSfx('defeat');if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');checkExpeditionMilestones();updateUI();dirtySave=true;saveGame();}}
  else toast(player.tool===1?'Sword swing! Koi monster range mein nahi.':'Tool swing!');}
-function drinkPotion(){if(player.potions<=0){toast('Health potion khatam.');return;}if(player.health>=100){toast('Health already full hai.');return;}player.potions--;player.health=Math.min(100,player.health+40);toast('+40 Health');updateUI();dirtySave=true;saveGame();}
+function drinkPotion(){if(questOpen)return;if(player.potions<=0){toast('Health potion khatam.');return;}if(player.health>=100){toast('Health already full hai.');return;}player.potions--;player.health=Math.min(100,player.health+40);toast('+40 Health');updateUI();dirtySave=true;saveGame();}
 
 // ---------- Player movement and AI ----------
 function wallCollision(x,z,includeResources=true,ignoreNpc=null,ignoreAnimal=null){
@@ -1950,7 +1978,7 @@ function wallCollision(x,z,includeResources=true,ignoreNpc=null,ignoreAnimal=nul
  return false;
 }
 function updatePlayer(dt){
- if(!gameStarted||inventoryOpen||careerOpen||mapOpen||paused)return;
+ if(!gameStarted||inventoryOpen||careerOpen||mapOpen||questOpen||paused)return;
  const forward=new THREE.Vector3(Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,Math.sin(player.yaw)),input=new THREE.Vector3();
  if(keys.KeyW||keys.ArrowUp)input.add(forward);if(keys.KeyS||keys.ArrowDown)input.sub(forward);if(keys.KeyD||keys.ArrowRight)input.add(right);if(keys.KeyA||keys.ArrowLeft)input.sub(right);
  const walking=input.lengthSq()>0;if(walking)input.normalize();
@@ -2041,7 +2069,7 @@ function updateMonsters(dt){
    }
  }
 }
-function updatePrompt(){if(!gameStarted||inventoryOpen||careerOpen){$('prompt').style.display='none';return;}let msg='';if(player.inside)msg='E  ·  Exit building';else{const t=nearestThing();if(t){if(t.kind==='gate')msg='E  ·  '+(t.obj.open?'Close ':'Open ')+t.obj.label;else if(t.kind==='lake')msg='WASD  ·  Swim in the lake';else if(t.kind==='chest')msg='E  ·  Open treasure chest';else if(t.kind==='door')msg=t.obj.open?'E  ·  Enter '+t.obj.name:'E  ·  Open '+t.obj.name+' door';else if(t.kind==='dungeon'){const left=monsters.filter(m=>m.guardFor===t.obj.id&&!m.dead).length;msg=left?'Dungeon guards: '+left+' · defeat them':'E  ·  Enter '+t.obj.label;}else if(t.kind==='resource')msg=t.obj.kind==='tree'?'E  ·  Gather Wood (Axe 2)':t.obj.kind==='rock'?'E  ·  Mine Stone (Pickaxe 3)':t.obj.kind==='iron'?'E  ·  Mine Iron Ore (Pickaxe 3)':t.obj.kind==='gem'?'E  ·  Mine Gems (Pickaxe 3)':'E  ·  Gather Forest Herb';else if(t.kind==='npc')msg='E  ·  '+(t.obj.role==='blacksmith'?'Open Forge':(['lumberjack','gardener','guard','merchant'].includes(t.obj.role)?'Town Job':'Talk to')+' '+t.obj.name);
+function updatePrompt(){if(!gameStarted||inventoryOpen||careerOpen||questOpen){$('prompt').style.display='none';return;}let msg='';if(player.inside)msg='E  ·  Exit building';else{const t=nearestThing();if(t){if(t.kind==='gate')msg='E  ·  '+(t.obj.open?'Close ':'Open ')+t.obj.label;else if(t.kind==='lake')msg='WASD  ·  Swim in the lake';else if(t.kind==='chest')msg='E  ·  Open treasure chest';else if(t.kind==='door')msg=t.obj.open?'E  ·  Enter '+t.obj.name:'E  ·  Open '+t.obj.name+' door';else if(t.kind==='dungeon'){const left=monsters.filter(m=>m.guardFor===t.obj.id&&!m.dead).length;msg=left?'Dungeon guards: '+left+' · defeat them':'E  ·  Enter '+t.obj.label;}else if(t.kind==='resource')msg=t.obj.kind==='tree'?'E  ·  Gather Wood (Axe 2)':t.obj.kind==='rock'?'E  ·  Mine Stone (Pickaxe 3)':t.obj.kind==='iron'?'E  ·  Mine Iron Ore (Pickaxe 3)':t.obj.kind==='gem'?'E  ·  Mine Gems (Pickaxe 3)':'E  ·  Gather Forest Herb';else if(t.kind==='npc')msg='E  ·  '+(t.obj.role==='blacksmith'?'Open Forge':(['lumberjack','gardener','guard','merchant'].includes(t.obj.role)?'Town Job':'Talk to')+' '+t.obj.name);
  }}
  $('prompt').textContent=msg;$('prompt').style.display=msg?'block':'none';}
 
@@ -2054,7 +2082,7 @@ $('newWorld').addEventListener('click',()=>{if(confirm('New World shuru karna ha
 document.addEventListener('pointerlockchange',()=>{paused=false;});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!inventoryOpen){player.yaw+=e.movementX*.0024;player.pitch-=e.movementY*.0020;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.42,1.36);}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;
- if(e.code==='KeyE')interact();if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;playGameSfx('jump');}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
+ if(e.code==='KeyE')interact();if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='KeyJ'&&gameStarted)toggleQuestJournal();if(e.code==='Escape'&&questOpen)toggleQuestJournal(false);else if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;playGameSfx('jump');}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
 });document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(gameStarted&&!inventoryOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
@@ -2143,7 +2171,7 @@ function updateBiomeWeather(dt){
 
 // ---------- Main loop ----------
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
- if(gameStarted){updateDayNight(dt);updatePlayer(dt);updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
+ if(gameStarted){updateDayNight(dt);updatePlayer(dt);recordBiomeDiscovery();updateBiomeWeather(dt);updateMonsterRespawns();updateResourceRespawns();updateTreeChops(dt);updateMonsters(dt);updatePrompt();updateMaps(dt);if(player.invulnerable>0)player.invulnerable-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none';}
   updateTownLife(dt);updateAnimals(dt);updateGates(dt);updateHouseDoors(dt);
   for(const f of animatedFoliage){if(f.node?.falling||f.node?.hitShake>0)continue;f.group.rotation.z=Math.sin(clock.elapsedTime*.75+f.phase)*.018;f.group.rotation.x=Math.cos(clock.elapsedTime*.62+f.phase)*.012;}
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
