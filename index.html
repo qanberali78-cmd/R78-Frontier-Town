@@ -129,13 +129,13 @@
     <div class="feature">🏰 <b>Medieval European Town</b> — stone streets, timber houses aur bazaar</div>
     <div class="feature">🌲 <b>Dark Wilderness</b> — rugged hills, deep forest, iron aur gems</div><div class="feature">🏛️ <b>Museum & Animal Park</b> — unique museum interior, zoo, dogs, cats, sheep aur deer</div>
     <div class="feature">👾 <b>Wilderness Combat</b> — unique monster damage, guard squads aur AI</div><div class="feature">🎣 <b>Pond Fishing</b> — 4 fish species, rarity tiers, timed reel-in aur Merchant fish market</div>
-    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div><div class="feature">🧰 <b>Hidden Treasures</b> — town aur teen biomes mein 7 loot chests</div><div class="feature">🌦️ <b>Biome Weather</b> — ice snowfall, forest rain aur desert dust storms</div><div class="feature">📜 <b>Expedition Journal</b> — 3 permanent milestones aur reward tracking (J key)</div><div class="feature">💬 <b>Resident Dialogue</b> — NPCs se in-game conversations aur region tips</div><div class="feature">👑 <b>Boss Battle HUD</b> — dungeon boss health, HP aur guard phase</div><div class="feature">⚙️ <b>Graphics Presets</b> — Balanced aur Performance modes for smoother play</div><div class="feature">✨ <b>Combat Feedback</b> — floating damage, defeat effects aur glowing treasure</div>
+    <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div><div class="feature">🌗 <b>Living World</b> — din, sunset, raat, sitare aur roshan town lanterns</div><div class="feature">🧰 <b>Hidden Treasures</b> — town aur teen biomes mein 7 loot chests</div><div class="feature">🌦️ <b>Biome Weather</b> — ice snowfall, forest rain aur desert dust storms</div><div class="feature">📜 <b>Expedition Journal</b> — 3 permanent milestones aur reward tracking (J key)</div><div class="feature">💬 <b>Resident Dialogue</b> — NPCs se in-game conversations aur region tips</div><div class="feature">👑 <b>Boss Battle HUD</b> — dungeon boss health, HP aur guard phase</div><div class="feature">⚙️ <b>Graphics Presets</b> — Battery Saver, Performance, Balanced aur Quality modes</div><div class="feature">✨ <b>Combat Feedback</b> — floating damage, defeat effects aur glowing treasure</div>
     <div class="feature">📜 <b>Town Jobs</b> — lumberjack, gardener, guard aur merchant jobs</div>
     <div class="feature">🕳️ <b>22 Boss Dungeons</b> — har cave mein guards, boss aur 10-minute respawn</div>
   </div>
   <button id="start">ENTER THE FRONTIER</button><button id="newWorld">NEW WORLD</button>
   <div id="saveNote" class="saveNote">Auto-save: resources, monsters aur progress har kuch seconds baad save hogi.</div>
-  <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · J journal · P graphics mode · E / Esc close dialogue · Shift dash / sprint</div>
+  <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · J journal · P cycles 4 graphics modes · E / Esc close dialogue · Shift dash / sprint</div>
 </div></div>
 <div id="hud"><div id="radarCompass">NORTH <span>000°</span></div><div id="bossHud"><div class="bossLine"><strong id="bossName">DUNGEON BOSS</strong><span id="bossStatus">BOSS BATTLE</span></div><div class="bossTrack"><span id="bossFill"></span></div><div class="bossFoot" id="bossHpText">100%</div></div>
   <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="worldTime">DAY · 12:00</div><div id="worldWeather">CLEAR SKIES</div><div id="vitals">
@@ -1684,19 +1684,27 @@ function insideTown(x,z){let inside=false;for(let i=0,j=wallPts.length-1;i<wallP
 
 // ---------- UI and interactions ----------
 const $=id=>document.getElementById(id);
-let graphicsMode='balanced';try{graphicsMode=localStorage.getItem('r78_graphics_mode')==='performance'?'performance':'balanced';}catch(e){}
+const graphicsPresets={
+ battery:{label:'🔋 BATTERY SAVER',scale:.72,shadows:false,bloom:.025,radius:.12,message:'Battery Saver: lowest render scale, shadows off, bloom minimal.'},
+ performance:{label:'⚡ PERFORMANCE',scale:.95,shadows:false,bloom:.08,radius:.2,message:'Performance: lighter rendering and dynamic shadows off.'},
+ balanced:{label:'✨ BALANCED',scale:1.35,shadows:true,bloom:.2,radius:.38,message:'Balanced: standard resolution, shadows and subtle bloom.'},
+ quality:{label:'💎 QUALITY',scale:1.6,shadows:true,bloom:.3,radius:.48,message:'Quality: higher resolution, shadows and richer bloom.'}
+};
+const graphicsOrder=['battery','performance','balanced','quality'];
+let graphicsMode='balanced';try{const stored=localStorage.getItem('r78_graphics_mode');if(graphicsPresets[stored])graphicsMode=stored;}catch(e){}
 function applyGraphicsMode(mode,notify=false){
- graphicsMode=mode==='performance'?'performance':'balanced';
- const low=graphicsMode==='performance';
- renderer.setPixelRatio(Math.min(devicePixelRatio,low?.95:1.35));
+ graphicsMode=graphicsPresets[mode]?mode:'balanced';
+ const preset=graphicsPresets[graphicsMode];
+ renderer.setPixelRatio(Math.min(devicePixelRatio,preset.scale));
  renderer.setSize(innerWidth,innerHeight,false);composer.setSize(innerWidth,innerHeight);
- renderer.shadowMap.enabled=!low;sun.castShadow=!low;
- bloomPass.strength=low?.08:.2;bloomPass.radius=low?.2:.38;
+ renderer.shadowMap.enabled=preset.shadows;sun.castShadow=preset.shadows;
+ bloomPass.strength=preset.bloom;bloomPass.radius=preset.radius;
  try{localStorage.setItem('r78_graphics_mode',graphicsMode);}catch(e){}
- const button=$('qualityToggle');if(button){button.textContent=low?'⚡ PERFORMANCE':'✨ BALANCED';button.setAttribute('aria-pressed',low?'true':'false');}
- if(notify)toast(low?'Performance mode: lighter rendering and no dynamic shadows.':'Balanced mode: higher resolution and shadows enabled.');
+ const button=$('qualityToggle');if(button){button.textContent=preset.label;button.title='Graphics: '+graphicsMode.toUpperCase()+' — click or press P to cycle';button.setAttribute('aria-label','Graphics mode: '+graphicsMode);}
+ if(notify)toast(preset.message);
 }
-$('qualityToggle').addEventListener('click',()=>applyGraphicsMode(graphicsMode==='balanced'?'performance':'balanced',true));
+function cycleGraphicsMode(){const next=(graphicsOrder.indexOf(graphicsMode)+1)%graphicsOrder.length;applyGraphicsMode(graphicsOrder[next],true);}
+$('qualityToggle').addEventListener('click',cycleGraphicsMode);
 applyGraphicsMode(graphicsMode);
 $('audioToggle').addEventListener('click',toggleGameAudio);
 updateAudioButton();
@@ -2262,7 +2270,7 @@ $('newWorld').addEventListener('click',()=>{if(confirm('New World shuru karna ha
 document.addEventListener('pointerlockchange',()=>{paused=false;});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!inventoryOpen){player.yaw+=e.movementX*.0024;player.pitch-=e.movementY*.0020;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.42,1.36);}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;
- if(e.code==='KeyE'){if(fishingOpen){if(fishingBite)reelFishingLine();}else if(dialogueOpen)closeDialogue();else interact();}if(e.code==='KeyP'&&gameStarted)applyGraphicsMode(graphicsMode==='balanced'?'performance':'balanced',true);if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='KeyJ'&&gameStarted)toggleQuestJournal();if(e.code==='Escape'&&fishingOpen)closeFishingPanel();else if(e.code==='Escape'&&dialogueOpen)closeDialogue();else if(e.code==='Escape'&&questOpen)toggleQuestJournal(false);else if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&!fishingOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;playGameSfx('jump');}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
+ if(e.code==='KeyE'){if(fishingOpen){if(fishingBite)reelFishingLine();}else if(dialogueOpen)closeDialogue();else interact();}if(e.code==='KeyP'&&gameStarted)cycleGraphicsMode();if(e.code==='KeyM'&&gameStarted)toggleMap();if(e.code==='KeyJ'&&gameStarted)toggleQuestJournal();if(e.code==='Escape'&&fishingOpen)closeFishingPanel();else if(e.code==='Escape'&&dialogueOpen)closeDialogue();else if(e.code==='Escape'&&questOpen)toggleQuestJournal(false);else if(e.code==='Escape'&&mapOpen)toggleMap(false);if(e.code==='KeyF')attack();if(e.code==='Space'&&gameStarted&&!inventoryOpen&&!careerOpen&&!mapOpen&&!fishingOpen&&jumpHeight===0&&!inLake(player.pos.x,player.pos.z)){jumpVelocity=7.2;playGameSfx('jump');}if(e.code==='Digit1')selectTool(1);if(e.code==='Digit2')selectTool(2);if(e.code==='Digit3')selectTool(3);if(e.code==='KeyI'&&gameStarted)toggleInventory();if(e.code==='KeyU'&&gameStarted)openCareer(null,true);if(e.code==='KeyH')drinkPotion();
 });document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 renderer.domElement.addEventListener('click',()=>{if(gameStarted&&!inventoryOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
