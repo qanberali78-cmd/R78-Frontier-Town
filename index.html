@@ -1158,7 +1158,7 @@ function buildZoo(){
 }
 buildZoo();
 function makeTownAnimal(type,x,z,scale=1,homeX=x,homeZ=z){
- const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+ const g=new THREE.Group();g.position.set(x,0,z);world.add(g);let tail=null;
  const furColor=type==='Dog'?0xb98251:(type==='Cat'?0x6e7180:(type==='Sheep'?0xe8e1cf:0x9a744e));
  const fur=mat('animalFur_'+type,furColor), dark=mat('animalDark_'+type,type==='Cat'?0x333746:0x50392e), pink=mat('animalPink_'+type,0xe99a9d), eye=mat('animalEye_'+type,0x202b32);
  if(type==='Dog'||type==='Cat'){
@@ -1170,7 +1170,7 @@ function makeTownAnimal(type,x,z,scale=1,homeX=x,homeZ=z){
   }
   sphere(g,.13,7,type==='Cat'?pink:dark,0,.9,-1.04,1,.7,.65);
   for(const sx of [-1,1])for(const sz of [-1,1])cylinder(g,.12,.14,.48,6,fur,sx*.3,.23,sz*.38);
-  const tail=cone(g,.15,.9,6,fur,0,.95,.8);tail.rotation.x=1.35;
+  tail=cone(g,.15,.9,6,fur,0,.95,.8);tail.rotation.x=1.35;
  }else if(type==='Sheep'){
   sphere(g,.65,8,fur,0,.78,0,1.25,.9,1);
   for(let i=0;i<7;i++)sphere(g,.32,7,whiteMat,(i-3)*.24,1.1,Math.sin(i*1.7)*.34);
@@ -1182,7 +1182,7 @@ function makeTownAnimal(type,x,z,scale=1,homeX=x,homeZ=z){
   for(const sx of [-1,1]){cone(g,.14,.65,5,fur,sx*.24,1.85,-.68).rotation.z=sx*.1;cylinder(g,.05,.07,.95,5,mat('deerAntler',0xdbc9a4),sx*.22,2.12,-.55);}
   for(const sx of [-1,1])for(const sz of [-1,1])cylinder(g,.11,.13,.55,dark,sx*.35,.28,sz*.38);
  }
- animals.push({type,group:g,homeX,homeZ,phase:Math.random()*6,walkTimer:Math.random()*4,target:null});return g;
+ animals.push({type,group:g,tail,homeX,homeZ,phase:Math.random()*6,walkTimer:Math.random()*4,target:null});return g;
 }
 // Dogs and cats live around the village; sheep and deer occupy the public animal park.
 makeTownAnimal('Dog',-8,27,.9,-8,27);makeTownAnimal('Cat',8,-27,.82,8,-27);makeTownAnimal('Cat',-30,5,.78,-30,5);
@@ -2398,6 +2398,7 @@ function updateAnimals(dt){
    if(withinHome&&!wallCollision(nx,nz,false,null,a)){a.group.position.x=nx;a.group.position.z=nz;a.group.rotation.y=Math.atan2(-dx,-dz);}else a.target=null;
   }
   a.group.position.y=.015+Math.sin(t*2.1)*.025;
+  if(a.tail){const wag=a.type==='Dog'?Math.sin(t*5.2):Math.sin(t*2.1);a.tail.rotation.y=wag*(a.type==='Dog'?.48:.22);a.tail.rotation.z=Math.sin(t*3.1)*.09;}
  }
 }
 
