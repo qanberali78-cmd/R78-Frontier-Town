@@ -2375,7 +2375,15 @@ function updateTownLife(dt){
    if(!wallCollision(nx,nz,false,npc)){npc.group.position.x=nx;npc.group.position.z=nz;}else{npc.walkTarget=null;}
    npc.group.rotation.y=Math.atan2(-dx,-dz);npc.armL.rotation.x=Math.sin(t*7)*.28;npc.armR.rotation.x=-Math.sin(t*7)*.28;
   }else{npc.armL.rotation.x=Math.sin(t*1.8)*.06;npc.armR.rotation.x=0;}
-  if(npc.role==='lumberjack'||npc.role==='blacksmith'||npc.role==='gardener')npc.armR.rotation.x+=Math.max(0,Math.sin(t*2.5))*.3;
+  if(d<=.28&&(npc.role==='lumberjack'||npc.role==='blacksmith'||npc.role==='gardener')){
+   const workBeat=Math.max(0,Math.sin(t*2.5));
+   npc.armR.rotation.x=-.18-workBeat*.58;
+   if(npc.workTool){
+    if(npc.role==='lumberjack')npc.workTool.rotation.z=-.18-workBeat*.82;
+    else if(npc.role==='blacksmith')npc.workTool.rotation.z=-.12-workBeat*.62;
+    else{npc.workTool.rotation.x=.08+workBeat*.32;npc.workTool.rotation.z=Math.sin(t*1.25)*.12;}
+   }
+  }else if(npc.workTool){npc.workTool.rotation.set(0,0,0);}
   npc.group.position.y=Math.sin(t*1.8)*.025;
  }
 }
