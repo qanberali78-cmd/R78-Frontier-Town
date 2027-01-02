@@ -2006,7 +2006,7 @@ function updateMaps(dt){
   const tracker=document.getElementById('relicTracker');
   if(tracker){const nextRelic=relics.filter(r=>!collectedRelics.has(r.id)).map(r=>({relic:r,distance:dist2D(objectivePos.x,objectivePos.z,r.x,r.z)})).sort((a,b)=>a.distance-b.distance)[0];tracker.textContent=nextRelic?'✧ NEXT RELIC · '+nextRelic.relic.name+' · '+Math.round(nextRelic.distance)+'u '+objectiveDirection(nextRelic.relic):'✧ ALL ANCIENT RELICS RECOVERED';}
   const treasureTracker=document.getElementById('treasureTracker');
-  if(treasureTracker){const nextChest=treasureChests.filter(chest=>!chest.opened).map(chest=>({chest,distance:dist2D(objectivePos.x,objectivePos.z,chest.x,chest.z)})).sort((a,b)=>a.distance-b.distance)[0];treasureTracker.textContent=nextChest?'★ NEXT TREASURE · '+Math.round(nextChest.distance)+'u '+objectiveDirection(nextChest.chest):'★ ALL 7 TREASURES OPENED';}
+  if(treasureTracker){const nextChest=treasureChests.filter(chest=>!chest.opened).map(chest=>({chest,distance:dist2D(objectivePos.x,objectivePos.z,chest.x,chest.z)})).sort((a,b)=>a.distance-b.distance)[0];const chestLabel=nextChest?({'town-cache':'Frontier Town Cache','ice-cache':'Frostreach Cache','desert-cache':'Sunscorch Cache','forest-cache':'Greenveil Cache','deep-ice-relic':'Glacier Depths Cache','deep-desert-relic':'Dune Depths Cache','deep-forest-relic':'Elderwood Depths Cache'}[nextChest.chest.id]||'Hidden Cache'):'';treasureTracker.textContent=nextChest?'★ NEXT TREASURE · '+chestLabel+' · '+Math.round(nextChest.distance)+'u '+objectiveDirection(nextChest.chest):'★ ALL 7 TREASURES OPENED';}
  }
 }
 
