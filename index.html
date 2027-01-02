@@ -1434,7 +1434,26 @@ function createInterior(kind,roomName='Home'){
   // shelves and barrels
   for(let i=0;i<3;i++){box(interiorGroup,2.3,.18,.7,plankMat,-w/2+1.3,1+i*.8,-d/2+1.2);}
   for(let i=0;i<2;i++)cylinder(interiorGroup,.55,.6,1.2,8,woodMat,w/2-2,.6,d/2-2-i*1.5);
-  if(hall){box(interiorGroup,1,2,.7,goldMat,0,1.2,-d/2+1);box(interiorGroup,6,.25,.25,goldMat,0,3,-d/2+1);}
+  if(hall){
+   box(interiorGroup,1,2,.7,goldMat,0,1.2,-d/2+1);box(interiorGroup,6,.25,.25,goldMat,0,3,-d/2+1);
+   // Permanent museum-style display slots show the three relics once recovered.
+   const displayDefs=[{id:'frostheart',name:'FROSTHEART',color:0x88eaff},{id:'sunmedallion',name:'SUNSTONE',color:0xffc66b},{id:'elderseed',name:'ELDER SEED',color:0x9de58b}];
+   for(let i=0;i<displayDefs.length;i++){
+    const item=displayDefs[i],x=-7+i*7,z=-1.8,found=collectedRelics.has(item.id);
+    const baseMat=mat('relicGalleryBase'+i,found?0x617887:0x48535b,.72,{metalness:.28});
+    cylinder(interiorGroup,.9,1.05,.38,8,baseMat,x,.19,z);
+    cylinder(interiorGroup,.66,.78,.2,8,mat('relicGalleryTrim'+i,found?0xc0d2dc:0x78838a,.4,{metalness:.48}),x,.48,z);
+    if(found){
+     const relicMat=mat('relicGalleryArtifact'+i,item.color,.22,{metalness:.3,emissive:item.color,emissiveIntensity:.68});
+     const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.62,1),relicMat);crystal.position.set(x,1.45,z);interiorGroup.add(crystal);
+     const ring=new THREE.Mesh(new THREE.TorusGeometry(.84,.035,6,24),new THREE.MeshBasicMaterial({color:item.color,transparent:true,opacity:.85}));ring.rotation.x=Math.PI/2;ring.position.set(x,.96,z);interiorGroup.add(ring);
+    }else{
+     const seal=new THREE.Mesh(new THREE.OctahedronGeometry(.24,0),mat('relicGallerySeal'+i,0x64717a,.6));seal.position.set(x,1.18,z);interiorGroup.add(seal);
+    }
+    const plaque=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.48),new THREE.MeshBasicMaterial({map:makeLabelTexture(found?item.name:'RELIC NOT FOUND',found?'#e8f6ff':'#a7b4bd'),transparent:true}));
+    plaque.position.set(x,2.18,z+.26);interiorGroup.add(plaque);
+   }
+  }
   else{
    const rugColors=[0x8d3f4e,0x376b79,0x6d7840,0x75518b,0xb07942,0x3e638c,0x8b563b,0x426d56,0x72604a,0x874f72,0x4c6c87,0x9a7740];
    rug.material=mat('roomRug_'+roomStyle,rugColors[roomStyle]);
