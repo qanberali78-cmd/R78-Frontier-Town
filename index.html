@@ -805,7 +805,7 @@ function buildTreasureChest(id,x,z,tier='rare'){
  const aura=new THREE.Mesh(new THREE.TorusGeometry(.39,.026,5,18),auraMat);aura.rotation.x=Math.PI/2;aura.position.set(0,1.02,0);g.add(aura);
  const rewards=tier==='epic'?{coins:180,xp:80,gems:2,crystals:1}:(tier==='rare'?{coins:110,xp:45,gems:1,crystals:0}:{coins:65,xp:25,gems:0,crystals:0});
  const opened=savedOpenedChests.has(id);if(opened){lidPivot.rotation.x=-1.08;gem.visible=false;aura.visible=false;}
- const chest={id,x,z,tier,rewards,group:g,lidPivot,gem,aura,opened,phase:Math.random()*6.28};treasureChests.push(chest);markShadows(g,false);return chest;
+ const chest={id,x,z,tier,rewards,group:g,lidPivot,gem,aura,opened,openAnim:opened?1:0,phase:Math.random()*6.28};treasureChests.push(chest);markShadows(g,false);return chest;
 }
 buildTreasureChest('town-cache',-9,-27,'common');
 buildTreasureChest('ice-cache',-54,-280,'rare');
@@ -1939,7 +1939,19 @@ function updateWaystones(dt){for(const w of waystones){const active=activatedWay
 function updateAncientRelics(dt){for(const r of relics){if(collectedRelics.has(r.id))continue;r.core.rotation.y+=dt*.72;r.core.rotation.x+=dt*.22;r.core.position.y=1.55+Math.sin(clock.elapsedTime*1.6+r.phase)*.14;r.ring.rotation.z+=dt*.34;r.aura.material.opacity=.27+Math.sin(clock.elapsedTime*1.9+r.phase)*.1;}}
 function updateTreasureChests(dt){
  for(const chest of treasureChests){
-  if(chest.opened)continue;
+  if(chest.opened){
+   if(chest.openAnim<1){
+    chest.openAnim=Math.min(1,chest.openAnim+dt*2.8);
+    const openEase=1-Math.pow(1-chest.openAnim,3);
+    chest.lidPivot.rotation.x=-1.08*openEase;
+    chest.gem.rotation.y+=dt*2.2;chest.gem.position.y=.98+openEase*.48;
+    chest.gem.scale.setScalar(Math.max(.08,1-openEase*.92));
+    chest.aura.rotation.z+=dt*.9;chest.aura.material.opacity=.58*(1-openEase);
+    chest.aura.scale.setScalar(1+openEase*.7);
+    if(chest.openAnim>=1){chest.gem.visible=false;chest.aura.visible=false;}
+   }
+   continue;
+  }
   const pulse=1+Math.sin(clock.elapsedTime*2.7+chest.phase)*.11;
   chest.gem.rotation.y+=dt*1.35;chest.gem.rotation.x=Math.sin(clock.elapsedTime*1.4+chest.phase)*.13;
   chest.gem.scale.set(pulse,pulse,pulse);
@@ -2240,7 +2252,7 @@ function interact(){
   if(t.kind==='waystone'){const w=t.obj;if(!activatedWaystones.has(w.id)){activatedWaystones.add(w.id);w.core.material.emissiveIntensity=.8;w.aura.material.opacity=.38;player.coins+=35;player.xp+=25;playGameSfx('reward');checkExpeditionMilestones();updateUI();dirtySave=true;saveGame();toast(w.name+' activated! +35 Coins · +25 XP');}openWaystonePanel(w.id);return;}
  if(t.kind==='lake'){openFishingPanel();return;}
  if(t.kind==='chest'){
-  const chest=t.obj;chest.opened=true;chest.lidPivot.rotation.x=-1.08;chest.gem.visible=false;chest.aura.visible=false;
+  const chest=t.obj;chest.opened=true;chest.openAnim=0;
   player.coins+=chest.rewards.coins;player.xp+=chest.rewards.xp;player.gems+=chest.rewards.gems;player.crystals+=chest.rewards.crystals;
   playGameSfx('reward');checkExpeditionMilestones();updateUI();if(questOpen)renderQuestJournal();dirtySave=true;saveGame();
   toast('Treasure found! +'+chest.rewards.coins+' Coins · +'+chest.rewards.xp+' XP'+(chest.rewards.gems?' · +'+chest.rewards.gems+' Gems':'')+(chest.rewards.crystals?' · +'+chest.rewards.crystals+' Crystal':''));
