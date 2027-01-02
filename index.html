@@ -2089,6 +2089,8 @@ function renderQuestJournal(){
  if(job){const amount=Math.min(active.target,currentJobProgress()),pct=Math.min(100,amount/active.target*100);html+='<div class="questRow"><div class="questRowTop"><span class="questName">📌 '+job.title+'</span><span class="questCount">'+amount+' / '+active.target+'</span></div><div class="questDesc">'+job.goal+'</div><div class="questTrack"><span style="width:'+pct+'%"></span></div></div>';}
  else html+='<div class="questRow"><div class="questName">📌 No active town job</div><div class="questDesc">Lumberjack, gardener, guard ya merchant se E dabakar job accept karo.</div></div>';
  for(const goal of expeditionGoals){const amount=Math.min(goal.target,expeditionProgress(goal)),pct=Math.min(100,amount/goal.target*100),done=claimedMilestones.has(goal.id);html+='<div class="questRow"><div class="questRowTop"><span class="questName">'+(done?'✓ ':'')+goal.name+'</span><span class="'+(done?'questDone':'questCount')+'">'+(done?'COMPLETED':amount+' / '+goal.target)+'</span></div><div class="questDesc">'+goal.desc+'<br>Reward: '+goal.label+'</div><div class="questTrack"><span style="width:'+pct+'%"></span></div></div>';}
+ const relicRows=relics.map(r=>'<div class="questDesc">'+(collectedRelics.has(r.id)?'✓ Recovered':'◇ Hidden')+' · '+r.name+' — '+(r.id==='frostheart'?'Frostreach / Ice':r.id==='sunmedallion'?'Sunscorch / Desert':'Greenveil / Forest')+'</div>').join('');
+ html+='<div class="questRow"><div class="questRowTop"><span class="questName">✧ Ancient Relic Log</span><span class="questCount">'+collectedRelics.size+' / 3</span></div>'+relicRows+'<div class="questTrack"><span style="width:'+(collectedRelics.size/3*100)+'%"></span></div></div>';
  $('questRows').innerHTML=html;
 }
 function checkExpeditionMilestones(){let paid=[];for(const goal of expeditionGoals){if(claimedMilestones.has(goal.id)||expeditionProgress(goal)<goal.target)continue;claimedMilestones.add(goal.id);player.coins+=goal.reward.coins;player.xp+=goal.reward.xp;player.gems=(player.gems||0)+(goal.reward.gems||0);player.crystals=(player.crystals||0)+(goal.reward.crystals||0);paid.push(goal.name);}if(paid.length){updateUI();dirtySave=true;saveGame();toast('Milestone complete: '+paid.join(', ')+'! Rewards added.');renderQuestJournal();}}
@@ -2237,7 +2239,7 @@ function interact(){
  }
  if(t.kind==='relic'){
   const relic=t.obj;collectedRelics.add(relic.id);relic.collected=true;relic.group.visible=false;player.coins+=60;player.xp+=30;
-  playGameSfx('reward');updateUI();dirtySave=true;saveGame();checkExpeditionMilestones();
+  playGameSfx('reward');updateUI();if(questOpen)renderQuestJournal();dirtySave=true;saveGame();checkExpeditionMilestones();
   toast(relic.name+' recovered! +60 Coins · +30 XP');return;
  }
  if(t.kind==='door'){playGameSfx('door');if(!t.obj.open){t.obj.open=true;t.obj.opening=0;toast(t.obj.name+' ka darwaza khul raha hai...');return;}enterRoom(t.obj.room,t.obj.name,doorReturnPosition(t.obj));return;}
