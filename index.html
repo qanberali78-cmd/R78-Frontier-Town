@@ -825,7 +825,7 @@ function buildAncientRelic(id,name,x,z,accent){
  const core=new THREE.Mesh(new THREE.OctahedronGeometry(.64,1),glow);core.position.set(0,1.55,0);g.add(core);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.035,6,24),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.84}));ring.rotation.x=Math.PI/2;ring.position.y=1.02;g.add(ring);
  const aura=new THREE.Mesh(new THREE.TorusGeometry(1.28,.022,5,24),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.38,depthWrite:false}));aura.rotation.x=Math.PI/2;aura.position.y=.08;g.add(aura);
- const relic={id,name,x,z,accent,group:g,core,ring,aura,phase:Math.random()*6.28,collected:collectedRelics.has(id)};g.visible=!relic.collected;relics.push(relic);markShadows(g,false);return relic;
+ const relic={id,name,x,z,accent,group:g,core,ring,aura,phase:Math.random()*6.28,collected:collectedRelics.has(id),collectAnim:collectedRelics.has(id)?1:0};g.visible=!relic.collected;relics.push(relic);markShadows(g,false);return relic;
 }
 buildAncientRelic('frostheart','Frostheart Shard',86,-690,0x88eaff);
 buildAncientRelic('sunmedallion','Sunstone Medallion',700,83,0xffc66b);
@@ -1936,7 +1936,7 @@ $('mapWrap').addEventListener('click',()=>toggleMap(true));$('mapExpand').addEve
 let bossHudClock=0;
 function updateBiomeLandmarks(dt){for(const lm of biomeLandmarks){if(lm.rotor)lm.rotor.rotation.z+=dt*(lm.kind==='desert'?.12:.08);if(lm.kind==='ice'){for(const o of lm.group.children){if(o.geometry?.type==='OctahedronGeometry')o.rotation.y+=dt*.045;}}if(lm.pulse&&lm.kind==='desert'){const k=1+Math.sin(clock.elapsedTime*1.25+lm.phase)*.07;lm.pulse.scale.setScalar(k);}if(lm.kind==='forest'&&lm.group.userData.leaves)lm.group.userData.leaves.rotation.z=Math.sin(clock.elapsedTime*.38+lm.phase)*.018;}}
 function updateWaystones(dt){for(const w of waystones){const active=activatedWaystones.has(w.id);w.core.rotation.y+=dt*.62;w.core.position.y=2.65+Math.sin(clock.elapsedTime*1.7+w.phase)*.16;w.ring.rotation.z+=dt*(active?.42:.18);w.aura.material.opacity=(active?.34:.1)+Math.sin(clock.elapsedTime*1.8+w.phase)*.055;}}
-function updateAncientRelics(dt){for(const r of relics){if(collectedRelics.has(r.id))continue;r.core.rotation.y+=dt*.72;r.core.rotation.x+=dt*.22;r.core.position.y=1.55+Math.sin(clock.elapsedTime*1.6+r.phase)*.14;r.ring.rotation.z+=dt*.34;r.aura.material.opacity=.27+Math.sin(clock.elapsedTime*1.9+r.phase)*.1;}}
+function updateAncientRelics(dt){for(const r of relics){if(collectedRelics.has(r.id)){if(r.collectAnim<1){r.collectAnim=Math.min(1,r.collectAnim+dt*2.6);const lift=1-Math.pow(1-r.collectAnim,3);r.group.position.y=lift*1.7;r.group.scale.setScalar(Math.max(.025,1-lift));r.core.rotation.y+=dt*2.8;r.ring.rotation.z+=dt*2.4;r.aura.material.opacity=.38*(1-lift);if(r.collectAnim>=1)r.group.visible=false;}continue;}r.core.rotation.y+=dt*.72;r.core.rotation.x+=dt*.22;r.core.position.y=1.55+Math.sin(clock.elapsedTime*1.6+r.phase)*.14;r.ring.rotation.z+=dt*.34;r.aura.material.opacity=.27+Math.sin(clock.elapsedTime*1.9+r.phase)*.1;}}
 function updateTreasureChests(dt){
  for(const chest of treasureChests){
   if(chest.opened){
@@ -2259,7 +2259,7 @@ function interact(){
   return;
  }
  if(t.kind==='relic'){
-  const relic=t.obj;collectedRelics.add(relic.id);relic.collected=true;relic.group.visible=false;player.coins+=60;player.xp+=30;
+  const relic=t.obj;collectedRelics.add(relic.id);relic.collected=true;relic.collectAnim=0;player.coins+=60;player.xp+=30;
   playGameSfx('reward');updateUI();if(questOpen)renderQuestJournal();dirtySave=true;saveGame();checkExpeditionMilestones();
   toast(relic.name+' recovered! +60 Coins · +30 XP');return;
  }
