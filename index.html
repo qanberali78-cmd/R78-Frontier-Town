@@ -46,7 +46,7 @@
 #radarCompass{position:absolute;left:50%;top:13px;transform:translateX(-50%);padding:7px 14px;border:1px solid rgba(129,206,255,.42);border-radius:20px;background:rgba(7,20,30,.84);color:#e4f6ff;font-size:11px;font-weight:900;letter-spacing:1.3px;box-shadow:0 4px 16px #0005;text-shadow:0 1px 5px #000}
 #radarCompass span{color:#ffd27c;margin-left:7px;font-variant-numeric:tabular-nums}
 @media(max-width:700px){#radarCompass{top:8px;padding:5px 9px;font-size:9px;letter-spacing:.8px}}
-#relicTracker{margin-top:5px;color:#d5b5ff;font-size:9px;font-weight:900;letter-spacing:.45px;line-height:1.4;text-shadow:0 1px 5px #000;max-width:215px}
+#relicTracker,#treasureTracker{margin-top:5px;color:#d5b5ff;font-size:9px;font-weight:900;letter-spacing:.45px;line-height:1.4;text-shadow:0 1px 5px #000;max-width:215px}#treasureTracker{color:#ffd98a}
 #fishingPanel{position:absolute;left:50%;bottom:180px;transform:translateX(-50%);width:min(430px,90vw);padding:16px 18px;display:none;pointer-events:auto;z-index:24;background:rgba(7,18,29,.97);border:1px solid #6dd9e6aa;border-radius:14px;box-shadow:0 18px 55px #000a;text-align:center}
 .fishingTag{font-size:9px;color:#79d9ed;font-weight:900;letter-spacing:1.8px}.fishingTitle{font-size:19px;color:#f2f8ff;font-weight:900;margin:5px 0}.fishingText{font-size:12px;line-height:1.55;color:#bdd3e0;margin:8px 0 14px}.fishingActions{display:flex;justify-content:center;gap:8px}.fishingButton{padding:9px 14px;border:1px solid #6aa9ca66;border-radius:8px;background:#173449;color:#e9f7ff;font-size:11px;font-weight:900}.fishingButton.primary{background:linear-gradient(110deg,#188bd5,#50c5ff);color:#041522}
 @media(max-width:700px){#fishingPanel{bottom:174px;padding:13px}.fishingTitle{font-size:17px}}
@@ -152,7 +152,7 @@
   <div id="controls"><b>Controls:</b> WASD move · Mouse look · E interact / jobs / gates / gather · F attack · Space jump · 1 Sword · 2 Axe · 3 Pickaxe · I inventory · U forge/jobs · H potion · M map · J journal · P cycles 4 graphics modes · E / Esc close dialogue · Shift dash / sprint</div>
 </div></div>
 <div id="hud"><div id="radarCompass">NORTH <span>000°</span></div><div id="bossHud"><div class="bossLine"><strong id="bossName">DUNGEON BOSS</strong><span id="bossStatus">BOSS BATTLE</span></div><div class="bossTrack"><span id="bossFill"></span></div><div class="bossFoot" id="bossHpText">100%</div></div>
-  <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="worldTime">DAY · 12:00</div><div id="worldWeather">CLEAR SKIES</div><div id="relicTracker">✧ NEAREST RELIC · Calculating...</div><div id="vitals">
+  <div id="topLeft" class="panel"><div id="brand">R78 · FRONTIER TOWN</div><div id="location">Town Entrance</div><div id="worldTime">DAY · 12:00</div><div id="worldWeather">CLEAR SKIES</div><div id="relicTracker">✧ NEAREST RELIC · Calculating...</div><div id="treasureTracker">★ NEXT TREASURE · Calculating...</div><div id="vitals">
     <div><div class="barLabel"><span>HEALTH</span><span id="healthText">100 / 100</span></div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
     <div><div class="barLabel"><span>AVAILABLE XP</span><span id="xpText">0 XP</span></div><div class="bar"><div id="xpFill" class="fill xp" style="width:0%"></div></div></div>
   </div></div>
@@ -186,7 +186,7 @@
   </div></div>
   <div id="inventory" class="panel"><h2>🎒 Inventory</h2><p>Resources, currency aur upgraded gear.</p><div class="invGrid">
     <div class="invItem">🪵 Wood <strong id="invWood">0</strong></div><div class="invItem">🪨 Stone <strong id="invStone">0</strong></div><div class="invItem">⛓️ Iron <strong id="invIron">0</strong></div><div class="invItem">💠 Gems <strong id="invGems">0</strong></div>
-    <div class="invItem">✧ Ancient Relics <strong id="invRelics">0 / 3</strong></div>
+    <div class="invItem">✧ Ancient Relics <strong id="invRelics">0 / 3</strong></div><div class="invItem">★ Treasure Chests <strong id="invChests">0 / 7</strong></div>
     <div class="invItem">🌿 Herbs <strong id="invHerbs">0</strong></div><div class="invItem">🐟 Fish <strong id="invFish">0</strong><small id="invFishDetails" style="display:block;color:#a9c0d2;font-size:9px;margin-top:3px">Minnow 0 · Trout 0 · Koi 0 · Carp 0</small></div><div class="invItem">💎 Crystals <strong id="invCrystals">0</strong></div>
     <div class="invItem">🪙 Coins <strong id="invCoins">0</strong></div><div class="invItem">🧪 Health Potions <strong id="potions">2</strong></div>
     <div class="invItem">🗡️ Sword Level <strong id="invSword">1</strong></div><div class="invItem">🪓 Axe Level <strong id="invAxe">1</strong></div><div class="invItem">⛏️ Pickaxe Level <strong id="invPickaxe">1</strong></div>
@@ -1972,6 +1972,8 @@ function updateMaps(dt){
   if(compass)compass.innerHTML=labels[index]+' <span>'+String(Math.round(heading)).padStart(3,'0')+'°</span>';
   const tracker=document.getElementById('relicTracker');
   if(tracker){const nextRelic=relics.filter(r=>!collectedRelics.has(r.id)).map(r=>({relic:r,distance:dist2D(player.pos.x,player.pos.z,r.x,r.z)})).sort((a,b)=>a.distance-b.distance)[0];tracker.textContent=nextRelic?'✧ NEXT RELIC · '+nextRelic.relic.name+' · '+Math.round(nextRelic.distance)+' UNITS':'✧ ALL ANCIENT RELICS RECOVERED';}
+  const treasureTracker=document.getElementById('treasureTracker');
+  if(treasureTracker){const nextChest=treasureChests.filter(chest=>!chest.opened).map(chest=>({chest,distance:dist2D(player.pos.x,player.pos.z,chest.x,chest.z)})).sort((a,b)=>a.distance-b.distance)[0];treasureTracker.textContent=nextChest?'★ NEXT TREASURE · '+Math.round(nextChest.distance)+' UNITS':'★ ALL 7 TREASURES OPENED';}
  }
 }
 
@@ -2112,7 +2114,7 @@ function updateUI(){
  $('healthText').textContent=Math.max(0,Math.ceil(player.health))+' / '+player.maxHealth;$('healthFill').style.width=Math.max(0,player.health/player.maxHealth*100)+'%';
  $('xpText').textContent=player.xp+' XP';const xpTargets=['sword','axe','pickaxe'].filter(k=>player.gear[k]<5).map(k=>upgradeCost(player.gear[k]));const nextXpCost=xpTargets.length?Math.min(...xpTargets):1;$('xpFill').style.width=Math.min(100,player.xp/nextXpCost*100)+'%';
  $('woodCount').textContent=player.wood;$('stoneCount').textContent=player.stone;$('killCount').textContent=player.kills;
- $('invWood').textContent=player.wood;$('invStone').textContent=player.stone;$('invRelics').textContent=collectedRelics.size+' / 3';$('invIron').textContent=player.iron||0;$('invGems').textContent=player.gems||0;$('invHerbs').textContent=player.herbs;$('invFish').textContent=player.fish||0;$('invFishDetails').textContent='Minnow '+(player.fishInventory.minnow||0)+' · Trout '+(player.fishInventory.trout||0)+' · Koi '+(player.fishInventory.moonKoi||0)+' · Carp '+(player.fishInventory.crystalCarp||0);$('invCrystals').textContent=player.crystals;$('invCoins').textContent=player.coins;$('potions').textContent=player.potions;
+ $('invWood').textContent=player.wood;$('invStone').textContent=player.stone;$('invRelics').textContent=collectedRelics.size+' / 3';$('invChests').textContent=treasureChests.filter(chest=>chest.opened).length+' / 7';$('invIron').textContent=player.iron||0;$('invGems').textContent=player.gems||0;$('invHerbs').textContent=player.herbs;$('invFish').textContent=player.fish||0;$('invFishDetails').textContent='Minnow '+(player.fishInventory.minnow||0)+' · Trout '+(player.fishInventory.trout||0)+' · Koi '+(player.fishInventory.moonKoi||0)+' · Carp '+(player.fishInventory.crystalCarp||0);$('invCrystals').textContent=player.crystals;$('invCoins').textContent=player.coins;$('potions').textContent=player.potions;
  const craftPotionBtn=$('craftPotionBtn');if(craftPotionBtn){const canCraft=player.herbs>=4&&player.coins>=25&&player.potions<8;craftPotionBtn.disabled=!canCraft;craftPotionBtn.textContent=player.potions>=8?'POTION LIMIT REACHED · 8/8':(canCraft?'CRAFT 1 HEALTH POTION':'NEED 4 HERBS + 25 COINS');}
  const craftedAlchemy=Math.min(3,player.potionsCrafted||0);$('alchemyProgress').textContent=claimedMilestones.has('apothecary')?'Apothecary milestone complete · 3 / 3':'Apothecary progress · '+craftedAlchemy+' / 3';$('alchemyProgressFill').style.width=(craftedAlchemy/3*100)+'%';
  $('invSword').textContent=player.gear.sword;$('invAxe').textContent=player.gear.axe;$('invPickaxe').textContent=player.gear.pickaxe;
