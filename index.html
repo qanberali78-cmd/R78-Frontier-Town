@@ -2484,6 +2484,7 @@ rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3))
 const rainMaterial=new THREE.LineBasicMaterial({color:0xa9d9ef,transparent:true,opacity:.29,depthWrite:false});
 const rainStreaks=new THREE.LineSegments(rainGeometry,rainMaterial);weatherGroup.add(rainStreaks);
 let activeWeather='clear',weatherRefresh=0;
+const weatherFogTargets={clear:{near:460,far:1220},snow:{near:285,far:900},rain:{near:325,far:980},dust:{near:390,far:1080}};
 function setWeather(kind){
  if(kind===activeWeather)return;
  activeWeather=kind;
@@ -2495,6 +2496,9 @@ function updateBiomeWeather(dt){
  const zone=player.inside?null:biomeAt(player.pos.x,player.pos.z);
  const kind=!zone?'clear':zone.id==='ice'?'snow':zone.id==='forest'?'rain':zone.id==='desert'?'dust':'clear';
  setWeather(kind);
+ const fogTarget=weatherFogTargets[kind]||weatherFogTargets.clear;
+ scene.fog.near=THREE.MathUtils.damp(scene.fog.near,fogTarget.near,1.65,dt);
+ scene.fog.far=THREE.MathUtils.damp(scene.fog.far,fogTarget.far,1.65,dt);
  if(kind==='clear'){weatherGroup.visible=false;return;}
  weatherGroup.visible=true;weatherGroup.position.set(player.pos.x,0,player.pos.z);
  weatherRefresh+=dt;
