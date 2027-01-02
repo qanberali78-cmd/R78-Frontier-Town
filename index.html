@@ -192,6 +192,8 @@
   <div style="margin-top:13px;padding:11px;background:#102331;border:1px solid var(--line);border-radius:10px">
     <div style="font-weight:900;color:#bfe8ff;letter-spacing:.6px;margin-bottom:5px">🧪 FIELD ALCHEMY</div>
     <div style="font-size:11px;line-height:1.55;color:#a9c0d2">Recipe: 4 Forest Herbs + 25 Coins → 1 Health Potion. Har potion +40 HP restore karti hai. Maximum 8 potions.</div>
+    <div id="alchemyProgress" style="font-size:10px;color:#c9e6f7;margin-top:10px">Apothecary progress · 0 / 3</div>
+    <div style="height:5px;background:#07131d;border-radius:6px;overflow:hidden;margin-top:6px"><div id="alchemyProgressFill" style="height:100%;width:0%;background:linear-gradient(90deg,#2b9b75,#83e6bb);transition:width .2s"></div></div>
     <button class="careerAction" id="craftPotionBtn" type="button">CRAFT HEALTH POTION</button>
   </div>
   <div style="margin-top:10px;font-size:11px;color:#a9c0d2">I dabakar inventory band karo. H se potion use karo. U se forge khol sakte ho.</div></div>
@@ -2085,6 +2087,7 @@ function updateUI(){
  $('woodCount').textContent=player.wood;$('stoneCount').textContent=player.stone;$('killCount').textContent=player.kills;
  $('invWood').textContent=player.wood;$('invStone').textContent=player.stone;$('invIron').textContent=player.iron||0;$('invGems').textContent=player.gems||0;$('invHerbs').textContent=player.herbs;$('invFish').textContent=player.fish||0;$('invFishDetails').textContent='Minnow '+(player.fishInventory.minnow||0)+' · Trout '+(player.fishInventory.trout||0)+' · Koi '+(player.fishInventory.moonKoi||0)+' · Carp '+(player.fishInventory.crystalCarp||0);$('invCrystals').textContent=player.crystals;$('invCoins').textContent=player.coins;$('potions').textContent=player.potions;
  const craftPotionBtn=$('craftPotionBtn');if(craftPotionBtn){const canCraft=player.herbs>=4&&player.coins>=25&&player.potions<8;craftPotionBtn.disabled=!canCraft;craftPotionBtn.textContent=player.potions>=8?'POTION LIMIT REACHED · 8/8':(canCraft?'CRAFT 1 HEALTH POTION':'NEED 4 HERBS + 25 COINS');}
+ const craftedAlchemy=Math.min(3,player.potionsCrafted||0);$('alchemyProgress').textContent=claimedMilestones.has('apothecary')?'Apothecary milestone complete · 3 / 3':'Apothecary progress · '+craftedAlchemy+' / 3';$('alchemyProgressFill').style.width=(craftedAlchemy/3*100)+'%';
  $('invSword').textContent=player.gear.sword;$('invAxe').textContent=player.gear.axe;$('invPickaxe').textContent=player.gear.pickaxe;
  $('resources').innerHTML='🪵 Wood: <b id="woodCount">'+player.wood+'</b><br>🪨 Stone: <b id="stoneCount">'+player.stone+'</b><br>⛓️ Iron: <b>'+(player.iron||0)+'</b><br>💠 Gems: <b>'+(player.gems||0)+'</b><br>🌿 Herbs: <b>'+player.herbs+'</b><br>🪙 Coins: <b>'+player.coins+'</b><br>👾 Defeated: <b id="killCount">'+player.kills+'</b>';
  for(let i=1;i<=3;i++)$('slot'+i).classList.toggle('active',player.tool===i);
